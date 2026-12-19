@@ -8,7 +8,8 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="?attr/yamusToolbarHeight"
+        android:background="?attr/yamusToolbarBg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingLeft="4dp"
@@ -33,9 +34,14 @@
             android:maxLines="1"
             android:text="@string/settings"
             android:textColor="?attr/yamusText"
-            android:textSize="20sp"
+            android:textSize="?attr/yamusToolbarTitleLargeSize"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="?attr/yamusToolbarLine"
+        android:background="?attr/yamusToolbarLineColor" />
 
     <ScrollView
         android:id="@+id/settingsScroll"
@@ -55,7 +61,7 @@
                 android:id="@+id/playbackHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
+                android:layout_marginLeft="?attr/yamusHeaderMargin"
                 android:layout_marginTop="10dp"
                 android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_playback"
@@ -66,8 +72,8 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp"
-                android:layout_marginRight="12dp"
+                android:layout_marginLeft="?attr/yamusCardSideMargin"
+                android:layout_marginRight="?attr/yamusCardSideMargin"
                 app:cardBackgroundColor="?attr/yamusCard"
                 app:cardCornerRadius="?attr/yamusCorner"
                 app:cardElevation="0dp">
@@ -198,6 +204,7 @@
                     </LinearLayout>
 
                     <View
+                        android:id="@+id/styleDivider"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginLeft="16dp"
@@ -254,8 +261,8 @@
                 android:id="@+id/downloadsHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginLeft="?attr/yamusHeaderMargin"
+                android:layout_marginTop="?attr/yamusSectionGap"
                 android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_downloads"
                 android:textColor="?attr/yamusTextSub"
@@ -265,8 +272,8 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp"
-                android:layout_marginRight="12dp"
+                android:layout_marginLeft="?attr/yamusCardSideMargin"
+                android:layout_marginRight="?attr/yamusCardSideMargin"
                 app:cardBackgroundColor="?attr/yamusCard"
                 app:cardCornerRadius="?attr/yamusCorner"
                 app:cardElevation="0dp">
@@ -514,8 +521,8 @@
                 android:id="@+id/dataHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginLeft="?attr/yamusHeaderMargin"
+                android:layout_marginTop="?attr/yamusSectionGap"
                 android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_data"
                 android:textColor="?attr/yamusTextSub"
@@ -525,8 +532,8 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp"
-                android:layout_marginRight="12dp"
+                android:layout_marginLeft="?attr/yamusCardSideMargin"
+                android:layout_marginRight="?attr/yamusCardSideMargin"
                 app:cardBackgroundColor="?attr/yamusCard"
                 app:cardCornerRadius="?attr/yamusCorner"
                 app:cardElevation="0dp">
@@ -620,8 +627,8 @@
                 android:id="@+id/aboutHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginLeft="?attr/yamusHeaderMargin"
+                android:layout_marginTop="?attr/yamusSectionGap"
                 android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_about"
                 android:textColor="?attr/yamusTextSub"
@@ -631,8 +638,8 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp"
-                android:layout_marginRight="12dp"
+                android:layout_marginLeft="?attr/yamusCardSideMargin"
+                android:layout_marginRight="?attr/yamusCardSideMargin"
                 app:cardBackgroundColor="?attr/yamusCard"
                 app:cardCornerRadius="?attr/yamusCorner"
                 app:cardElevation="0dp">
@@ -709,9 +716,9 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp"
+                android:layout_marginLeft="?attr/yamusCardSideMargin"
                 android:layout_marginTop="12dp"
-                android:layout_marginRight="12dp"
+                android:layout_marginRight="?attr/yamusCardSideMargin"
                 app:cardBackgroundColor="?attr/yamusCard"
                 app:cardCornerRadius="?attr/yamusCorner"
                 app:cardElevation="0dp">

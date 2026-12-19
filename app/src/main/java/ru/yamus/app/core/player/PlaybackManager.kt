@@ -7,12 +7,14 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
+import ru.yamus.app.core.download.LibraryStorage
 import ru.yamus.app.core.download.OfflineEntry
 import ru.yamus.app.core.download.OfflineLibrary
 import ru.yamus.app.core.models.Track
@@ -32,6 +34,10 @@ object PlaybackManager {
     const val REPEAT_OFF = 0
     const val REPEAT_ALL = 1
     const val REPEAT_ONE = 2
+
+    private const val STREAM_AUTO = 0
+    private const val STREAM_RAW = 1
+    private const val STREAM_PROXY = 2
 
     interface Listener {
         fun onPlaybackChanged()
@@ -85,6 +91,8 @@ object PlaybackManager {
     private var playStartedAt = 0L
     private var localFallbackTried = false
     private var httpStreamingBroken = false
+    /** STREAM_AUTO → (RAW) → PROXY → локальный файл. Сбрасывается в playAt(). */
+    private var streamStage = STREAM_AUTO
     private var localStream: java.io.FileInputStream? = null
     private var focusRequested = false
 
@@ -570,6 +578,7 @@ object PlaybackManager {
         prepared = false
         pendingSeek = -1
         localFallbackTried = false
+        streamStage = STREAM_AUTO
         prefetchedTrack = null
         prefetchToken++
         forcedNextTrack = null
@@ -646,7 +655,7 @@ object PlaybackManager {
             // Обрыв HTTP-потока MediaPlayer иногда показывает как обычное
             // окончание трека. Отличаем его от настоящего конца по позиции
             // и реально прошедшему времени: иначе плеер «сам» перескакивал
-            // на следующий трек. Один раз пробуем перезапустить тот же трек.
+            // на следующий трек.
             val total = duration()
             val position = position()
             val elapsed = if (playStartedAt > 0) {
@@ -657,16 +666,52 @@ object PlaybackManager {
             val truncated = total > 15_000 &&
                 position < total - 3_000 &&
                 elapsed < total - 5_000
-            if (truncated && completionRetries < 1) {
-                completionRetries++
+            android.util.Log.d(
+                "YaMusProxy",
+                "completion local=$sourceIsLocal stage=$streamStage pos=$position total=$total elapsed=$elapsed truncated=$truncated"
+            )
+            if (truncated) {
                 isPlaying = false
-                isPreparing = true
                 prepared = false
-                notifyChanged()
-                mainHandler.postDelayed({
-                    if (token == playToken) prepareTrack(track, local = false)
-                }, 400)
-                return@setOnCompletionListener
+                if (!sourceIsLocal && LibraryStorage.isFlacMp4(currentSource?.codec)) {
+                    // Прошивка не умеет играть flac-mp4 потоком: запоминаем
+                    // это по отпечатку сборки, чтобы следующие такие треки
+                    // сразу шли в локальный .flac.
+                    FlacMp4Compatibility.markNeedsLocal(appContext)
+                }
+                if (!sourceIsLocal && streamStage == STREAM_RAW) {
+                    // Прямой raw-поток не подошёл прошивке (например, FLAC в
+                    // MP4 на Xiaomi обрывается в NuPlayer offload). Пробуем
+                    // тот же трек через локальный расшифровывающий прокси.
+                    streamStage = STREAM_PROXY
+                    isPreparing = true
+                    notifyChanged()
+                    mainHandler.postDelayed({
+                        if (token == playToken) prepareTrack(track, local = false)
+                    }, 350)
+                    return@setOnCompletionListener
+                }
+                if (!sourceIsLocal && !localFallbackTried) {
+                    localFallbackTried = true
+                    isPreparing = true
+                    notifyChanged()
+                    mainHandler.postDelayed({
+                        if (token == playToken) prepareTrack(track, local = true)
+                    }, 350)
+                    return@setOnCompletionListener
+                }
+                if (sourceIsLocal) {
+                    appContext?.let { TrackDownloader.invalidate(it, track.id) }
+                }
+                if (completionRetries < 1) {
+                    completionRetries++
+                    isPreparing = true
+                    notifyChanged()
+                    mainHandler.postDelayed({
+                        if (token == playToken) prepareTrack(track, local = sourceIsLocal)
+                    }, 400)
+                    return@setOnCompletionListener
+                }
             }
             isPlaying = false
             notifyWaveFinished(track)
@@ -674,10 +719,17 @@ object PlaybackManager {
         }
         player.setOnErrorListener { _, what, _ ->
             if (token != playToken) return@setOnErrorListener true
+            android.util.Log.d(
+                "YaMusProxy",
+                "error what=$what local=$sourceIsLocal stage=$streamStage"
+            )
             isPreparing = false
             isPlaying = false
             prepared = false
             notifyChanged()
+            if (!sourceIsLocal && LibraryStorage.isFlacMp4(currentSource?.codec)) {
+                FlacMp4Compatibility.markNeedsLocal(appContext)
+            }
             if (fromLibrary && !libraryRetried) {
                 // Файл в библиотеке повреждён или удалён вручную: убираем
                 // запись из индекса и пробуем обычный поток из сети.
@@ -689,6 +741,18 @@ object PlaybackManager {
                 mainHandler.postDelayed({
                     if (token == playToken) prepareTrack(track, local = false)
                 }, 500)
+                return@setOnErrorListener true
+            }
+            if (!sourceIsLocal && streamStage == STREAM_RAW) {
+                // Прямой raw-поток не подошёл прошивке (например, из-за
+                // Content-Type application/octet-stream). Пробуем тот же
+                // трек через локальный расшифровывающий прокси.
+                streamStage = STREAM_PROXY
+                isPreparing = true
+                notifyChanged()
+                mainHandler.postDelayed({
+                    if (token == playToken) prepareTrack(track, local = false)
+                }, 350)
                 return@setOnErrorListener true
             }
             if (!sourceIsLocal && !localFallbackTried) {
@@ -741,17 +805,55 @@ object PlaybackManager {
                 return@launch
             }
 
-            val source = TrackUrlResolver.resolve(track)
+            val rawDirect = Build.VERSION.SDK_INT >= 21
+            var source = if (local || httpStreamingBroken) {
+                TrackUrlResolver.resolve(track)
+            } else {
+                var resolved: StreamProxy.Source? = null
+                if (rawDirect && (streamStage == STREAM_AUTO || streamStage == STREAM_RAW)) {
+                    // На современных Android сначала играем нешифрованную
+                    // подписанную ссылку напрямую: без локального прокси и
+                    // без AES, тем же качеством и кодеком.
+                    resolved = TrackUrlResolver.resolveRaw(track)
+                    if (resolved != null) {
+                        streamStage = STREAM_RAW
+                    } else {
+                        streamStage = STREAM_PROXY
+                    }
+                } else {
+                    streamStage = STREAM_PROXY
+                }
+                if (resolved == null) resolved = TrackUrlResolver.resolve(track)
+                resolved
+            }
             if (token != playToken) return@launch
+
+            // Если прошивка уже обрывала flac-mp4 в потоке, не тратим время
+            // на RAW и PROXY: сразу берём encraw, скачиваем и извлекаем
+            // обычный .flac.
+            var localFlacMp4 = false
+            val initialSource = source
+            if (initialSource != null && !local && !httpStreamingBroken &&
+                LibraryStorage.isFlacMp4(initialSource.codec) &&
+                FlacMp4Compatibility.needsLocal(context)
+            ) {
+                localFlacMp4 = true
+                streamStage = STREAM_PROXY
+                if (initialSource.keyHex.isNullOrBlank()) {
+                    source = TrackUrlResolver.resolve(track)
+                }
+                android.util.Log.d("YaMusProxy", "flac-mp4 local only")
+            }
             if (source == null) {
                 onPrepareFailed(token)
                 return@launch
             }
-            currentSource = source
+            val resolvedSource = source
+            currentSource = resolvedSource
             try {
-                if (local || httpStreamingBroken) {
+                if (local || httpStreamingBroken || localFlacMp4) {
                     val file = context?.let {
-                        TrackDownloader.download(it, track.id, source)
+                        TrackDownloader.download(it, track.id, resolvedSource)
                     }
                     if (token != playToken) return@launch
                     if (file == null) {
@@ -760,16 +862,32 @@ object PlaybackManager {
                     }
                     sourceIsLocal = true
                     playFile(player, file, token)
+                } else if (streamStage == STREAM_RAW) {
+                    android.util.Log.d(
+                        "YaMusProxy",
+                        "direct ${java.net.URL(resolvedSource.url).host} ${resolvedSource.contentType}"
+                    )
+                    player.setDataSource(resolvedSource.url)
+                    player.prepareAsync()
                 } else {
                     android.util.Log.d(
                         "YaMusProxy",
-                        "source ${java.net.URL(source.url).host} ${source.contentType}"
+                        "source ${java.net.URL(resolvedSource.url).host} ${resolvedSource.contentType}"
                     )
-                    player.setDataSource(StreamProxy.setSource(source))
+                    player.setDataSource(StreamProxy.setSource(resolvedSource))
                     player.prepareAsync()
                 }
             } catch (_: Exception) {
-                onPrepareFailed(token)
+                if (!local && !httpStreamingBroken && streamStage == STREAM_RAW) {
+                    streamStage = STREAM_PROXY
+                    isPreparing = true
+                    notifyChanged()
+                    mainHandler.postDelayed({
+                        if (token == playToken) prepareTrack(track, local = false)
+                    }, 350)
+                } else {
+                    onPrepareFailed(token)
+                }
             }
         }
     }

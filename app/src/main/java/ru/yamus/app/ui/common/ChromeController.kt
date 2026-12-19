@@ -1,6 +1,9 @@
 package ru.yamus.app.ui.common
 
 import android.app.Activity
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -14,6 +17,7 @@ import ru.yamus.app.core.util.AppScope
 import ru.yamus.app.core.util.artistText
 import ru.yamus.app.core.util.coverUrl
 import ru.yamus.app.core.util.displayTitle
+import ru.yamus.app.core.util.dp
 import java.io.File
 
 /**
@@ -106,13 +110,47 @@ class ChromeController(
     private fun updateTabs() {
         val accent = ThemeManager.color(activity, R.attr.yamusAccent)
         val inactive = ThemeManager.color(activity, R.attr.yamusTextSub)
-        val caps = ThemeManager.isTerminal(activity)
+        val caps = ThemeManager.isTerminal(activity) || ThemeManager.isHolo(activity)
+        val material = ThemeManager.isMaterialYou(activity)
+        val pillColor = if (material) {
+            ThemeManager.color(activity, R.attr.yamusCardElevated)
+        } else {
+            0
+        }
+        val pillWidth = activity.dp(56)
+        val pillHeight = activity.dp(32)
+        val pillPadH = activity.dp(16)
+        val pillPadV = activity.dp(4)
         for (i in tabViews.indices) {
-            val color = if (i == activeTab) accent else inactive
-            tabIcons[i]?.setTintColor(color)
+            val selected = i == activeTab
+            val color = if (selected) accent else inactive
+            val icon = tabIcons[i]
+            if (icon != null) {
+                icon.setTintColor(color)
+                if (material) {
+                    // Material You: активная вкладка лежит на тональной
+                    // пилюле, как индикатор в нижней навигации Material 3.
+                    val params = icon.layoutParams
+                    if (params.width != pillWidth || params.height != pillHeight) {
+                        params.width = pillWidth
+                        params.height = pillHeight
+                        icon.layoutParams = params
+                    }
+                    icon.setBackgroundCompat(GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = pillHeight / 2f
+                        setColor(if (selected) pillColor else Color.TRANSPARENT)
+                    })
+                    // Установка фона на старых версиях Android сбрасывает padding.
+                    icon.setPadding(pillPadH, pillPadV, pillPadH, pillPadV)
+                }
+            }
             tabTexts[i]?.apply {
                 setTextColor(color)
                 isAllCaps = caps
+                if (material) {
+                    setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+                }
             }
         }
     }
@@ -147,7 +185,12 @@ class ChromeController(
             miniCover?.let {
                 Glide.with(activity)
                     .load(offlineCover ?: url)
-                    .apply(coverOptions(activity, 6))
+                    .apply(
+                        coverOptions(
+                            activity,
+                            if (ThemeManager.isMaterialYou(activity)) 10 else 6
+                        )
+                    )
                     .into(it)
             }
         }

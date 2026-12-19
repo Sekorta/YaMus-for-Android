@@ -20,6 +20,7 @@ import ru.yamus.app.ui.common.BaseActivity
 import ru.yamus.app.ui.common.IconView
 import ru.yamus.app.ui.common.PlaybackNotifications
 import ru.yamus.app.ui.common.SessionActions
+import ru.yamus.app.ui.common.ThemeManager
 import ru.yamus.app.ui.common.applySectionHeaderStyle
 import ru.yamus.app.ui.common.setSectionHeaderText
 import ru.yamus.app.ui.common.styleTerminalDialog
@@ -192,10 +193,21 @@ class SettingsActivity : BaseActivity() {
         else -> getString(R.string.quality_max)
     }
 
-    private fun themeLabel(): String = when (TokenStorage.theme) {
-        TokenStorage.THEME_BLACK -> getString(R.string.theme_black)
-        TokenStorage.THEME_LIGHT -> getString(R.string.theme_light)
-        else -> getString(R.string.theme_dark)
+    private fun themeLabel(): String {
+        if (TokenStorage.style == TokenStorage.STYLE_HOLO) {
+            return getString(
+                if (TokenStorage.holoTheme == TokenStorage.HOLO_THEME_LIGHT) {
+                    R.string.theme_holo_light
+                } else {
+                    R.string.theme_holo_dark
+                }
+            )
+        }
+        return when (TokenStorage.theme) {
+            TokenStorage.THEME_BLACK -> getString(R.string.theme_black)
+            TokenStorage.THEME_LIGHT -> getString(R.string.theme_light)
+            else -> getString(R.string.theme_dark)
+        }
     }
 
     private fun styleLabel(): String = when (TokenStorage.style) {
@@ -229,20 +241,38 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun showTheme() {
-        val values = arrayOf(
-            TokenStorage.THEME_BLACK,
-            TokenStorage.THEME_DARK,
-            TokenStorage.THEME_LIGHT
-        )
-        val labels = arrayOf(
-            getString(R.string.theme_black),
-            getString(R.string.theme_dark),
-            getString(R.string.theme_light)
-        )
+        val holo = TokenStorage.style == TokenStorage.STYLE_HOLO
+        // У стиля Holo свои две темы; у Material You и «Терминала» — три общие палитры.
+        val values: Array<String>
+        val labels: Array<String>
+        val current: String
+        if (holo) {
+            values = arrayOf(
+                TokenStorage.HOLO_THEME_DARK,
+                TokenStorage.HOLO_THEME_LIGHT
+            )
+            labels = arrayOf(
+                getString(R.string.theme_holo_dark),
+                getString(R.string.theme_holo_light)
+            )
+            current = TokenStorage.holoTheme
+        } else {
+            values = arrayOf(
+                TokenStorage.THEME_BLACK,
+                TokenStorage.THEME_DARK,
+                TokenStorage.THEME_LIGHT
+            )
+            labels = arrayOf(
+                getString(R.string.theme_black),
+                getString(R.string.theme_dark),
+                getString(R.string.theme_light)
+            )
+            current = TokenStorage.theme
+        }
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.theme)
-            .setSingleChoiceItems(labels, values.indexOf(TokenStorage.theme).coerceAtLeast(0)) { d, which ->
-                TokenStorage.theme = values[which]
+            .setSingleChoiceItems(labels, values.indexOf(current).coerceAtLeast(0)) { d, which ->
+                if (holo) TokenStorage.holoTheme = values[which] else TokenStorage.theme = values[which]
                 d.dismiss()
                 recreate()
             }

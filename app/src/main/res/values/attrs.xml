@@ -5,13 +5,15 @@
     <attr name="yamusCardElevated" format="color" />
     <attr name="yamusText" format="color" />
     <attr name="yamusTextSub" format="color" />
+    <attr name="yamusTextHint" format="color" />
     <attr name="yamusAccent" format="color" />
     <attr name="yamusOnAccent" format="color" />
     <attr name="yamusDivider" format="color" />
     <attr name="yamusError" format="color" />
+    <!-- Фон скруглённых диалогов Material You. -->
+    <attr name="yamusDialogBg" format="color" />
 
-    <!-- Стилевой слой. Цвета задаются темой (Black/Dark/Light), а эти
-         атрибуты — выбранным стилем (современный или Android 4). -->
+    <!-- Стилевой слой: геометрия и подача выбранной темы. -->
     <attr name="yamusCorner" format="dimension" />
     <attr name="yamusCornerSmall" format="dimension" />
     <attr name="yamusCornerPill" format="dimension" />
@@ -25,6 +27,20 @@
     <attr name="yamusToolbarLineColor" format="color" />
     <attr name="yamusTabIndicator" format="dimension" />
     <attr name="yamusBarLine" format="dimension" />
+    <attr name="yamusBarLineColor" format="color" />
+    <attr name="yamusToolbarHeight" format="dimension" />
+    <attr name="yamusToolbarBg" format="reference|color" />
+    <attr name="yamusBarBg" format="reference|color" />
+    <attr name="yamusToolbarTitleSize" format="dimension" />
+    <attr name="yamusToolbarTitleLargeSize" format="dimension" />
+    <attr name="yamusCardSideMargin" format="dimension" />
+    <attr name="yamusHeaderMargin" format="dimension" />
+    <attr name="yamusSectionGap" format="dimension" />
+    <attr name="yamusListSideMargin" format="dimension" />
+    <attr name="yamusListGap" format="dimension" />
+    <attr name="yamusBarHeight" format="dimension" />
+    <attr name="yamusMiniGap" format="dimension" />
+    <attr name="yamusHoloDivider" format="dimension" />
     <attr name="yamusFlat" format="boolean" />
     <attr name="yamusHeaderCaps" format="boolean" />
     <attr name="yamusTerminal" format="boolean" />

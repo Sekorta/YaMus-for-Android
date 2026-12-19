@@ -20,8 +20,8 @@ android {
         applicationId "ru.yamus.app"
         minSdk 14
         targetSdk 37
-        versionCode 4
-        versionName "1.2"
+        versionCode 5
+        versionName "1.3"
 
         // Jaudiotagger добавляет больше 64 тысяч методов: без multidex
         // Dalvik не соберёт APK. На Android 4.x вторичный dex

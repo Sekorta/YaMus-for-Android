@@ -1,11 +1,15 @@
 package ru.yamus.app.ui.search
 
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -90,20 +94,59 @@ class SearchFragment : Fragment() {
             view.findViewById(R.id.terminalPromptText),
             R.string.terminal_prompt_search
         )
+        val holo = ThemeManager.isHolo(requireContext())
+        val material = ThemeManager.isMaterialYou(requireContext())
         if (ThemeManager.isTerminal(requireContext())) {
             input.hint = "> " + getString(R.string.search_hint)
             tabs.forEach { it.isAllCaps = true }
             empty.text = terminalMessage(getString(R.string.search_start))
+        } else if (holo) {
+            tabs.forEach { it.isAllCaps = true }
+            // В Holo вкладки должны стоять на равном расстоянии от
+            // подчёркивания поля и от индикатора под ними.
+            val density = resources.displayMetrics.density
+            val tabTop = (6 * density + 0.5f).toInt()
+            val tabBottom = (10 * density + 0.5f).toInt()
+            tabs.forEach { it.setPadding(0, tabTop, 0, tabBottom) }
+        } else if (material) {
+            applyMaterialTabs(view)
         }
 
-        // Поле поиска: скруглённая плашка в современном стиле и рамка —
-        // в стиле Android 4. Фон ставим после инфляции, чтобы отступы
-        // текста соответствовали новому фону.
-        input.setBackgroundCompat(fieldBackground(requireContext()))
-        input.setPadding(
-            requireContext().dp(14), 0,
-            requireContext().dp(14), 0
-        )
+        // Поле поиска: тональная пилюля в Material You, подчёркивание
+        // в Holo и рамка в терминале. В Holo 9-patch вешается на всю строку
+        // поля вместе с кнопкой поиска, чтобы подчёркивание было одним целым.
+        val searchRow = view.findViewById<View>(R.id.searchRow)
+        val searchField = view.findViewById<View>(R.id.searchField)
+        val context = requireContext()
+        if (holo) {
+            searchField.setBackgroundCompat(fieldBackground(context))
+            searchField.setPadding(context.dp(12), 0, context.dp(4), 0)
+            input.setBackgroundResource(0)
+            input.setPadding(0, 0, 0, 0)
+            input.gravity = android.view.Gravity.CENTER_VERTICAL
+            searchRow.setPadding(
+                context.dp(16), context.dp(8),
+                context.dp(16), 0
+            )
+        } else if (material) {
+            // Material You: поле поиска целиком — тональная пилюля,
+            // кнопка поиска находится внутри неё.
+            searchField.setBackgroundCompat(fieldBackground(context))
+            searchField.setPadding(context.dp(8), 0, context.dp(2), 0)
+            input.setBackgroundResource(0)
+            input.setPadding(context.dp(12), 0, context.dp(4), 0)
+            input.gravity = android.view.Gravity.CENTER_VERTICAL
+            searchRow.setPadding(
+                context.dp(16), context.dp(12),
+                context.dp(16), context.dp(8)
+            )
+        } else {
+            input.setBackgroundCompat(fieldBackground(context))
+            input.setPadding(
+                context.dp(14), 0,
+                context.dp(14), 0
+            )
+        }
 
         list.layoutManager = LinearLayoutManager(requireContext())
         list.adapter = null
@@ -242,15 +285,48 @@ class SearchFragment : Fragment() {
         else -> "album"
     }
 
+    /** Вкладки Material You — пилюли без нижней линии-индикатора. */
+    private fun applyMaterialTabs(root: View) {
+        val context = requireContext()
+        tabIndicators.forEach { (it.parent as? View)?.visibility = View.GONE }
+        root.findViewById<View>(R.id.searchDivider)?.visibility = View.GONE
+        val gap = context.dp(4)
+        tabs.forEach { tab ->
+            val params = tab.layoutParams as LinearLayout.LayoutParams
+            params.setMargins(gap, 0, gap, 0)
+            tab.layoutParams = params
+        }
+    }
+
     private fun updateTabColors() {
-        val accent = ThemeManager.color(requireContext(), R.attr.yamusAccent)
-        val inactive = ThemeManager.color(requireContext(), R.attr.yamusTextSub)
+        val context = requireContext()
+        val accent = ThemeManager.color(context, R.attr.yamusAccent)
+        val inactive = ThemeManager.color(context, R.attr.yamusTextSub)
+        if (ThemeManager.isMaterialYou(context)) {
+            val onAccent = ThemeManager.color(context, R.attr.yamusOnAccent)
+            val radius = context.dp(20).toFloat()
+            val padH = context.dp(8)
+            val padV = context.dp(10)
+            tabs.forEachIndexed { index, tab ->
+                val selected = index == mode
+                tab.setBackgroundCompat(GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = radius
+                    setColor(if (selected) accent else Color.TRANSPARENT)
+                })
+                // Установка фона на старых версиях Android сбрасывает padding.
+                tab.setPadding(padH, padV, padH, padV)
+                tab.setTextColor(if (selected) onAccent else inactive)
+                tab.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+            }
+            return
+        }
         tabs.forEachIndexed { index, tab ->
             tab.setTextColor(if (index == mode) accent else inactive)
         }
         tabIndicators.forEachIndexed { index, indicator ->
             indicator.setBackgroundColor(
-                if (index == mode) accent else android.graphics.Color.TRANSPARENT
+                if (index == mode) accent else Color.TRANSPARENT
             )
         }
     }

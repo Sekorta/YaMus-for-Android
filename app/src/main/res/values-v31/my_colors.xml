@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Android 12+ (API 31): динамические цвета Material You из обоев.
+        Тона подобраны под светлую и тёмную схемы: для тёмных тем — светлые
+        оттенки акцента (tone 80) и тёмные поверхности, для светлой —
+        насыщенный акцент (tone 40) и светлые тональные поверхности.
+    -->
+
+    <!-- Чёрная: чёрные поверхности остаются, акцент берётся из обоев. -->
+    <color name="my_black_accent">@android:color/system_accent1_200</color>
+    <color name="my_black_on_accent">@android:color/system_accent1_800</color>
+
+    <!-- Тёмная (синяя): тональные поверхности и акцент из динамической палитры. -->
+    <color name="my_dark_bg">@android:color/system_neutral1_900</color>
+    <color name="my_dark_card">@android:color/system_neutral1_800</color>
+    <color name="my_dark_card_elevated">@android:color/system_accent2_700</color>
+    <color name="my_dark_text">@android:color/system_neutral1_100</color>
+    <color name="my_dark_text_sub">@android:color/system_neutral2_200</color>
+    <color name="my_dark_text_hint">@android:color/system_neutral2_400</color>
+    <color name="my_dark_accent">@android:color/system_accent1_200</color>
+    <color name="my_dark_on_accent">@android:color/system_accent1_800</color>
+    <color name="my_dark_divider">@android:color/system_neutral2_700</color>
+    <color name="my_dark_dialog">@android:color/system_neutral1_800</color>
+
+    <!-- Светлая: светлые тональные поверхности и акцент из динамической палитры. -->
+    <color name="my_light_bg">@android:color/system_neutral1_10</color>
+    <color name="my_light_card">@android:color/system_neutral1_50</color>
+    <color name="my_light_card_elevated">@android:color/system_accent2_100</color>
+    <color name="my_light_text">@android:color/system_neutral1_900</color>
+    <color name="my_light_text_sub">@android:color/system_neutral2_700</color>
+    <color name="my_light_text_hint">@android:color/system_neutral2_500</color>
+    <color name="my_light_accent">@android:color/system_accent1_600</color>
+    <color name="my_light_on_accent">@android:color/system_accent1_0</color>
+    <color name="my_light_divider">@android:color/system_neutral2_200</color>
+    <color name="my_light_dialog">@android:color/system_neutral1_100</color>
+</resources>

@@ -54,6 +54,7 @@ class MeFragment : Fragment() {
     /** Оформление могло измениться на экране настроек. */
     private var appliedTheme: String? = null
     private var appliedStyle: String? = null
+    private var appliedHoloTheme: String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -72,6 +73,7 @@ class MeFragment : Fragment() {
         progress = view.findViewById(R.id.meProgress)
         appliedTheme = TokenStorage.theme
         appliedStyle = TokenStorage.style
+        appliedHoloTheme = TokenStorage.holoTheme
 
         applyTerminalTypeface(view)
         bindTerminalPrompt(
@@ -134,7 +136,10 @@ class MeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (appliedTheme != TokenStorage.theme || appliedStyle != TokenStorage.style) {
+        if (appliedTheme != TokenStorage.theme ||
+            appliedStyle != TokenStorage.style ||
+            appliedHoloTheme != TokenStorage.holoTheme
+        ) {
             requireActivity().recreate()
             return
         }

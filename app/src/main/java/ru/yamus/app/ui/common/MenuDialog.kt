@@ -94,7 +94,7 @@ object MenuDialog {
     private fun selectableBackground(context: Context): Int {
         val value = TypedValue()
         val resolved = context.theme.resolveAttribute(
-            android.R.attr.selectableItemBackground,
+            androidx.appcompat.R.attr.selectableItemBackground,
             value,
             true
         )

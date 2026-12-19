@@ -7,8 +7,6 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1-7F52FF?logo=kotlin&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-> **Это вайбкод.** 
-
 ## Скриншоты
 
 | Главная | Я | Плеер |
@@ -19,9 +17,13 @@
 |---|---|---|
 | ![Чёрная тема](docs/screenshots/theme-black.jpg) | ![Тёмная тема](docs/screenshots/theme-dark.jpg) | ![Светлая тема](docs/screenshots/theme-light.jpg) |
 
-| Стиль «Holo»: главная | Стиль «Holo»: плеер |
+| Стиль Holo, чёрная тема: главная | Стиль Holo, белая тема: главная |
 |---|---|
-| ![Стиль Holo, главная](docs/screenshots/style-android4-home.jpg) | ![Стиль Holo, плеер](docs/screenshots/style-android4-player.jpg) |
+| ![Стиль Holo, чёрная тема, главная](docs/screenshots/style-android4-home.jpg) | ![Стиль Holo, белая тема, главная](docs/screenshots/style-android4-light-home.jpg) |
+
+| Стиль Holo, чёрная тема: плеер | Стиль Holo, белая тема: плеер |
+|---|---|
+| ![Стиль Holo, чёрная тема, плеер](docs/screenshots/style-android4-player.jpg) | ![Стиль Holo, белая тема, плеер](docs/screenshots/style-android4-light-player.jpg) |
 
 | Стиль «Терминал»: главная | Стиль «Терминал»: плеер |
 |---|---|
@@ -37,14 +39,14 @@
 - Плеер с уведомлением и обложкой, экран блокировки, медиа-клавиши и Bluetooth-гарнитуры.
 - Выбор качества звука, повтор трека и очереди.
 - Контекстные меню: «Следующим», «В плейлист», «Моя волна по треку», «Скачать», «Удалить скачанное», «Поделиться ссылкой».
-- Офлайн-библиотека: скачанные треки лежат в `Music/YaMus Library` (на Android 10+; на старых версиях — в `YaMus Library` в корне накопителя), доступны без сети и переживают очистку кэша, выход из аккаунта, удаление и переустановку приложения. Встроенные обложки хранятся вне кэша и не пропадают после перезапуска; при удалении трека пустые папки артиста и альбома тоже убираются.
+- Офлайн-библиотека: скачанные треки лежат в `Music/YaMus Library` (на Android 10+; на старых версиях — в `YaMus Library` в корне накопителя), доступны без сети и не удаляются при очистке кэша, выходе из аккаунта, удалении и переустановке приложения. Встроенные обложки хранятся вне кэша и не пропадают после перезапуска; при удалении трека пустые папки артиста и альбома тоже убираются.
 - Скачивание встроено в списки и плеер: значок и формат файла (`MP3`, `FLAC`, `M4A`, `AAC`, `OGG`) видны у каждой строки, а в теги записываются название, артист, альбом, год, номер трека, жанр, ссылка на трек и встроенная обложка.
-- Lossless сохраняется как lossless: если Яндекс отдаёт `flac` или `flac-mp4` (FLAC в контейнере MP4), файл скачивается без перекодирования. `flac-mp4` пересобирается в обычный FLAC (`.flac`) с пометкой `FLAC` в списках, плеере и «Скачанных треках», поэтому файл открывается любым плеером. MP3 320 используется, только если сервер не отдал lossless-поток.
+- Lossless файлы ( `flac` или `flac-mp4`) скачиваются без перекодирования. `flac-mp4` пересобирается в обычный FLAC (`.flac`) с соответствующей пометкой во всех списках. Если получен не lossless, то собирается в MP3 320 kbps.
 - Автозагрузка прослушанных треков (по умолчанию выключена) с режимами «только по Wi-Fi» и «только из „Мне нравится“».
 - Раздел «Скачанные треки» на вкладке «Я» и вход в офлайн-библиотеку прямо с экрана входа («Слушать скачанное»). Присутствует сортировка: по артисту, названию, дате добавления, размеру и длительности.
 - Ссылка на трек внутри альбома не только открывает альбом, но и подсвечивает нужную строку акцентной рамкой и прокручивает к ней список.
-- Три цветовые темы: чёрная, тёмная синяя и светлая.
-- Три стиля оформления, независимые от темы: «Material You» (скругления, карточки, воздух), «Holo» (прямые углы, плоские панели, плотные списки с разделителями) и «Терминал» (моноширинный шрифт, контурные элементы, приглашение командной строки с мигающим курсором).
+- Пять цветовых тем: три (чёрная, тёмная синяя и светлая) для стилей Material You и «Терминал» и две собственные темы стиля Holo — чёрная и белая. На Android 12+ Material You берёт акцент и тональные поверхности из динамических цветов обоев.
+- Три стиля оформления: «Material You» (бывший «Современный»: тональные поверхности без теней, крупные скругления карточек и диалогов, пилюли полей, вкладок и кнопок, FAB-кнопка play; на Android 12+ — динамические цвета обоев, на старых версиях — статические палитры Material 3), «Holo» (подлинная Holo из Android 4.x: прямые углы, плотные списки с разделителями, свои чёрная и белая темы, элементы и диалоги Holo) и «Терминал» (моноширинный шрифт, контурные элементы, приглашение командной строки с мигающим курсором).
 - Настраиваемая автоматическая очистка кэша при выходе из приложения; скачанная библиотека при этом не затрагивается.
 
 ## Требования
@@ -124,7 +126,7 @@ app/src/main/java/ru/yamus/app/
 - Офлайн-библиотека пишется через `MediaStore` на Android 10+ и напрямую в файлы на старых версиях; после переустановки индекс восстанавливается по файлам и тегам. FLAC-in-MP4 пересобирается в нативный FLAC (`flac-mp4` → `.flac`) до записи тегов, поэтому формат остаётся `FLAC` и при пересканировании.
 - Теги и встроенные обложки для MP3, FLAC и OGG записывает jaudiotagger, для MP4/M4A — собственный `Mp4Tagger`, который меняет только `moov` и не перепаковывает аудиоданные. Если тег записать не удалось, аудиофайл всё равно сохраняется.
 - Мини-плеер сначала показывает сетевую обложку, а для скачанного трека подменяет её встроенной из файла, как только библиотека извлечёт её из тега.
-- Цвета и геометрия разделены: палитра задаётся темой, а радиусы, отступы, разделители и плотность списков — стилем через атрибуты темы.
+- Цвета и геометрия разделены: палитра задаётся темой, а радиусы, отступы, разделители и плотность списков — стилем через атрибуты темы. В Material You на Android 12+ (`values-v31`) цвета подключаются из системных динамических ресурсов `system_accent1_*`, `system_accent2_*` и `system_neutral*`, без библиотеки Material Components; на более старых версиях используются статические тональные палитры Material 3 из `values/my_colors.xml`.
 
 ## Приватность
 
@@ -155,7 +157,7 @@ app/src/main/java/ru/yamus/app/
 
 ## English
 
-YaMus is an unofficial Yandex Music client for Android 4+ (API 14–37), written in Kotlin with XML layouts and AppCompat. It supports OAuth login, an endless "My Wave" on rotor sessions, search, likes, playlists, artist and album pages, a notification player with media keys, three color themes with three independent presentation styles (Material You, Holo and terminal), audio quality selection, and automatic cache cleanup.
+YaMus is an unofficial Yandex Music client for Android 4+ (API 14–37), written in Kotlin with XML layouts and AppCompat. It supports OAuth login, an endless "My Wave" on rotor sessions, search, likes, playlists, artist and album pages, a notification player with media keys, five color themes (three standard palettes plus black and white Holo themes) with three presentation styles (Modern, Holo and Terminal), audio quality selection, and automatic cache cleanup.
 
 It also has a real offline library. Downloaded tracks are written to `Music/YaMus Library` (Android 10+; the storage root on older versions) as ordinary audio files with full tags and embedded covers, so they survive cache clearing, logout, uninstall and reinstall. Lossless streams from Yandex (`flac` and `flac-mp4`) are saved as-is: FLAC-in-MP4 is demuxed into a native `.flac` file, so it stays lossless and plays in any player, and is labelled `FLAC` in lists, the player and the downloads screen. Downloads and their audio format are shown in track lists and the player; auto-download can be limited to Wi-Fi and to tracks started from "Liked tracks", and the Me tab has a "Downloaded tracks" section with its own mini player, bottom navigation and sorting (artist, title, newest, size, duration). Embedded covers are kept outside the cache, so they survive restarts and cache cleanup, and deleting a track also removes now-empty artist and album folders. Playback can start offline straight from the login screen. The settings page controls auto-download, Wi-Fi-only mode and cache cleanup, and album links open the album with the linked track outlined and scrolled into view.
 

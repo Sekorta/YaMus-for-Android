@@ -2,18 +2,42 @@
 <resources>
 
     <!--
-        Тема = цвета. Стиль = геометрия и подача (радиусы, разделители,
-        плотность списков). Стиль задаётся отдельными темами-наследниками,
-        поэтому «Android 4» одинаково работает с чёрной, тёмной и светлой
-        палитрой.
+        Тема = цвета и подача. Стили:
+        • Material You (бывший «Современный») — Theme.YaMus.My.*: тональные
+          поверхности, крупные скругления, пилюли; три палитры (чёрная,
+          тёмная синяя, светлая), на Android 12+ — динамические цвета обоев.
+        • Holo — Theme.YaMus.Holo.*: подлинные чёрная и белая темы Android 4.x.
+        • Терминал — Theme.YaMus.*.Terminal: прямые углы, плотные строки,
+          моноширинный шрифт; палитры — общие Theme.YaMus.Black/Dark/Light.
     -->
 
+    <!-- Полное отключение анимации перехода между Activity.
+         Диалоги и выезжающий плеер задают свою анимацию отдельно. -->
+    <style name="Animation.YaMus.None" parent="">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@null</item>
+        <item name="android:activityOpenEnterAnimation">@null</item>
+        <item name="android:activityOpenExitAnimation">@null</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@null</item>
+        <item name="android:taskOpenEnterAnimation">@null</item>
+        <item name="android:taskOpenExitAnimation">@null</item>
+        <item name="android:taskCloseEnterAnimation">@null</item>
+        <item name="android:taskCloseExitAnimation">@null</item>
+        <item name="android:taskToFrontEnterAnimation">@null</item>
+        <item name="android:taskToFrontExitAnimation">@null</item>
+    </style>
+
+    <style name="Animation.YaMus.Dialog" parent="@android:style/Animation.Dialog" />
+
+    <!-- Базовые палитры стиля «Терминал»: чёрная с жёлтым, тёмная синяя, светлая. -->
     <style name="Theme.YaMus.Black" parent="Theme.AppCompat.NoActionBar">
         <item name="yamusBg">#FF000000</item>
         <item name="yamusCard">#FF111111</item>
         <item name="yamusCardElevated">#FF1A1A1A</item>
         <item name="yamusText">#FFFFFFFF</item>
         <item name="yamusTextSub">#FF9CA3AF</item>
+        <item name="yamusTextHint">#FF6B7280</item>
         <item name="yamusAccent">#FFFFCC00</item>
         <item name="yamusOnAccent">#FF000000</item>
         <item name="yamusDivider">#FF262626</item>
@@ -26,6 +50,7 @@
         <item name="android:textColorHint">#FF6B7280</item>
         <item name="android:statusBarColor">#FF000000</item>
         <item name="android:navigationBarColor">#FF000000</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.None</item>
 
         <item name="yamusCorner">16dp</item>
         <item name="yamusCornerSmall">8dp</item>
@@ -40,29 +65,23 @@
         <item name="yamusToolbarLineColor">#FF262626</item>
         <item name="yamusTabIndicator">2dp</item>
         <item name="yamusBarLine">0dp</item>
+        <item name="yamusBarLineColor">#FF262626</item>
+        <item name="yamusToolbarHeight">56dp</item>
+        <item name="yamusToolbarBg">#00000000</item>
+        <item name="yamusBarBg">#FF111111</item>
+        <item name="yamusToolbarTitleSize">16sp</item>
+        <item name="yamusToolbarTitleLargeSize">20sp</item>
+        <item name="yamusCardSideMargin">12dp</item>
+        <item name="yamusHeaderMargin">20dp</item>
+        <item name="yamusSectionGap">18dp</item>
+        <item name="yamusListSideMargin">16dp</item>
+        <item name="yamusListGap">8dp</item>
+        <item name="yamusBarHeight">58dp</item>
+        <item name="yamusMiniGap">4dp</item>
+        <item name="yamusHoloDivider">0dp</item>
         <item name="yamusFlat">false</item>
         <item name="yamusHeaderCaps">false</item>
         <item name="yamusTerminal">false</item>
-    </style>
-
-    <!-- Android 4 (Holo): прямые углы, плоские поверхности, тонкие линии,
-         плотные строки и акцентная полоса под панелью. -->
-    <style name="Theme.YaMus.Black.Holo" parent="Theme.YaMus.Black">
-        <item name="yamusCorner">0dp</item>
-        <item name="yamusCornerSmall">0dp</item>
-        <item name="yamusCornerPill">0dp</item>
-        <item name="yamusCoverCorner">0</item>
-        <item name="yamusRowPadding">6dp</item>
-        <item name="yamusRowDivider">1dp</item>
-        <item name="yamusCardMargin">0dp</item>
-        <item name="yamusElevation">0dp</item>
-        <item name="yamusCoverElevation">0dp</item>
-        <item name="yamusToolbarLine">2dp</item>
-        <item name="yamusToolbarLineColor">#FFFFCC00</item>
-        <item name="yamusTabIndicator">3dp</item>
-        <item name="yamusBarLine">1dp</item>
-        <item name="yamusFlat">true</item>
-        <item name="yamusHeaderCaps">true</item>
     </style>
 
     <style name="Theme.YaMus.Dark" parent="Theme.AppCompat.NoActionBar">
@@ -71,6 +90,7 @@
         <item name="yamusCardElevated">#FF1B2740</item>
         <item name="yamusText">#FFFFFFFF</item>
         <item name="yamusTextSub">#FF8FA3C0</item>
+        <item name="yamusTextHint">#FF5B6B85</item>
         <item name="yamusAccent">#FF3B82F6</item>
         <item name="yamusOnAccent">#FFFFFFFF</item>
         <item name="yamusDivider">#FF22304A</item>
@@ -83,6 +103,7 @@
         <item name="android:textColorHint">#FF5B6B85</item>
         <item name="android:statusBarColor">#FF0B1220</item>
         <item name="android:navigationBarColor">#FF0B1220</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.None</item>
 
         <item name="yamusCorner">16dp</item>
         <item name="yamusCornerSmall">8dp</item>
@@ -97,27 +118,23 @@
         <item name="yamusToolbarLineColor">#FF22304A</item>
         <item name="yamusTabIndicator">2dp</item>
         <item name="yamusBarLine">0dp</item>
+        <item name="yamusBarLineColor">#FF22304A</item>
+        <item name="yamusToolbarHeight">56dp</item>
+        <item name="yamusToolbarBg">#00000000</item>
+        <item name="yamusBarBg">#FF141E33</item>
+        <item name="yamusToolbarTitleSize">16sp</item>
+        <item name="yamusToolbarTitleLargeSize">20sp</item>
+        <item name="yamusCardSideMargin">12dp</item>
+        <item name="yamusHeaderMargin">20dp</item>
+        <item name="yamusSectionGap">18dp</item>
+        <item name="yamusListSideMargin">16dp</item>
+        <item name="yamusListGap">8dp</item>
+        <item name="yamusBarHeight">58dp</item>
+        <item name="yamusMiniGap">4dp</item>
+        <item name="yamusHoloDivider">0dp</item>
         <item name="yamusFlat">false</item>
         <item name="yamusHeaderCaps">false</item>
         <item name="yamusTerminal">false</item>
-    </style>
-
-    <style name="Theme.YaMus.Dark.Holo" parent="Theme.YaMus.Dark">
-        <item name="yamusCorner">0dp</item>
-        <item name="yamusCornerSmall">0dp</item>
-        <item name="yamusCornerPill">0dp</item>
-        <item name="yamusCoverCorner">0</item>
-        <item name="yamusRowPadding">6dp</item>
-        <item name="yamusRowDivider">1dp</item>
-        <item name="yamusCardMargin">0dp</item>
-        <item name="yamusElevation">0dp</item>
-        <item name="yamusCoverElevation">0dp</item>
-        <item name="yamusToolbarLine">2dp</item>
-        <item name="yamusToolbarLineColor">#FF3B82F6</item>
-        <item name="yamusTabIndicator">3dp</item>
-        <item name="yamusBarLine">1dp</item>
-        <item name="yamusFlat">true</item>
-        <item name="yamusHeaderCaps">true</item>
     </style>
 
     <style name="Theme.YaMus.Light" parent="Theme.AppCompat.Light.NoActionBar">
@@ -126,6 +143,7 @@
         <item name="yamusCardElevated">#FFFFFFFF</item>
         <item name="yamusText">#FF111827</item>
         <item name="yamusTextSub">#FF6B7280</item>
+        <item name="yamusTextHint">#FF9CA3AF</item>
         <item name="yamusAccent">#FF2563EB</item>
         <item name="yamusOnAccent">#FFFFFFFF</item>
         <item name="yamusDivider">#FFE5E7EB</item>
@@ -139,6 +157,7 @@
         <item name="android:statusBarColor">#FFFFFFFF</item>
         <item name="android:navigationBarColor">#FFFFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.None</item>
 
         <item name="yamusCorner">16dp</item>
         <item name="yamusCornerSmall">8dp</item>
@@ -153,12 +172,241 @@
         <item name="yamusToolbarLineColor">#FFE5E7EB</item>
         <item name="yamusTabIndicator">2dp</item>
         <item name="yamusBarLine">0dp</item>
+        <item name="yamusBarLineColor">#FFE5E7EB</item>
+        <item name="yamusToolbarHeight">56dp</item>
+        <item name="yamusToolbarBg">#00000000</item>
+        <item name="yamusBarBg">#FFF4F5F7</item>
+        <item name="yamusToolbarTitleSize">16sp</item>
+        <item name="yamusToolbarTitleLargeSize">20sp</item>
+        <item name="yamusCardSideMargin">12dp</item>
+        <item name="yamusHeaderMargin">20dp</item>
+        <item name="yamusSectionGap">18dp</item>
+        <item name="yamusListSideMargin">16dp</item>
+        <item name="yamusListGap">8dp</item>
+        <item name="yamusBarHeight">58dp</item>
+        <item name="yamusMiniGap">4dp</item>
+        <item name="yamusHoloDivider">0dp</item>
         <item name="yamusFlat">false</item>
         <item name="yamusHeaderCaps">false</item>
         <item name="yamusTerminal">false</item>
     </style>
 
-    <style name="Theme.YaMus.Light.Holo" parent="Theme.YaMus.Light">
+    <!--
+        Material You: отдельный стиль в духе Material 3. Тональные поверхности
+        без теней, крупные скругления карточек и диалогов, пилюли полей,
+        вкладок и кнопок. Цвета берутся из @color/my_*: на Android 12+
+        это динамические цвета обоев (values-v31), на старых версиях —
+        статические палитры Material 3.
+    -->
+    <style name="Theme.YaMus.My.Black" parent="Theme.AppCompat.NoActionBar">
+        <item name="yamusBg">@color/my_black_bg</item>
+        <item name="yamusCard">@color/my_black_card</item>
+        <item name="yamusCardElevated">@color/my_black_card_elevated</item>
+        <item name="yamusText">@color/my_black_text</item>
+        <item name="yamusTextSub">@color/my_black_text_sub</item>
+        <item name="yamusTextHint">@color/my_black_text_hint</item>
+        <item name="yamusAccent">@color/my_black_accent</item>
+        <item name="yamusOnAccent">@color/my_black_on_accent</item>
+        <item name="yamusDivider">@color/my_black_divider</item>
+        <item name="yamusError">@color/my_black_error</item>
+        <item name="yamusDialogBg">@color/my_black_dialog</item>
+        <item name="colorAccent">@color/my_black_accent</item>
+        <item name="colorControlActivated">@color/my_black_accent</item>
+        <item name="colorBackgroundFloating">@color/my_black_dialog</item>
+        <item name="android:colorAccent">@color/my_black_accent</item>
+        <item name="android:colorBackgroundFloating">@color/my_black_dialog</item>
+        <item name="android:windowBackground">@color/my_black_bg</item>
+        <item name="android:colorBackground">@color/my_black_bg</item>
+        <item name="android:textColorPrimary">@color/my_black_text</item>
+        <item name="android:textColorSecondary">@color/my_black_text_sub</item>
+        <item name="android:textColorHint">@color/my_black_text_hint</item>
+        <item name="android:statusBarColor">@color/my_black_bg</item>
+        <item name="android:navigationBarColor">@color/my_black_bg</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.None</item>
+
+        <item name="yamusCorner">24dp</item>
+        <item name="yamusCornerSmall">12dp</item>
+        <item name="yamusCornerPill">28dp</item>
+        <item name="yamusCoverCorner">10</item>
+        <item name="yamusRowPadding">10dp</item>
+        <item name="yamusRowDivider">0dp</item>
+        <item name="yamusCardMargin">12dp</item>
+        <item name="yamusElevation">0dp</item>
+        <item name="yamusCoverElevation">0dp</item>
+        <item name="yamusToolbarLine">0dp</item>
+        <item name="yamusToolbarLineColor">@color/my_black_divider</item>
+        <item name="yamusTabIndicator">0dp</item>
+        <item name="yamusBarLine">0dp</item>
+        <item name="yamusBarLineColor">@color/my_black_divider</item>
+        <item name="yamusToolbarHeight">56dp</item>
+        <item name="yamusToolbarBg">#00000000</item>
+        <item name="yamusBarBg">@color/my_black_card</item>
+        <item name="yamusToolbarTitleSize">16sp</item>
+        <item name="yamusToolbarTitleLargeSize">22sp</item>
+        <item name="yamusCardSideMargin">16dp</item>
+        <item name="yamusHeaderMargin">20dp</item>
+        <item name="yamusSectionGap">20dp</item>
+        <item name="yamusListSideMargin">16dp</item>
+        <item name="yamusListGap">10dp</item>
+        <item name="yamusBarHeight">62dp</item>
+        <item name="yamusMiniGap">6dp</item>
+        <item name="yamusHoloDivider">0dp</item>
+        <item name="yamusFlat">false</item>
+        <item name="yamusHeaderCaps">false</item>
+        <item name="yamusTerminal">false</item>
+    </style>
+
+    <style name="Theme.YaMus.My.Dark" parent="Theme.AppCompat.NoActionBar">
+        <item name="yamusBg">@color/my_dark_bg</item>
+        <item name="yamusCard">@color/my_dark_card</item>
+        <item name="yamusCardElevated">@color/my_dark_card_elevated</item>
+        <item name="yamusText">@color/my_dark_text</item>
+        <item name="yamusTextSub">@color/my_dark_text_sub</item>
+        <item name="yamusTextHint">@color/my_dark_text_hint</item>
+        <item name="yamusAccent">@color/my_dark_accent</item>
+        <item name="yamusOnAccent">@color/my_dark_on_accent</item>
+        <item name="yamusDivider">@color/my_dark_divider</item>
+        <item name="yamusError">@color/my_dark_error</item>
+        <item name="yamusDialogBg">@color/my_dark_dialog</item>
+        <item name="colorAccent">@color/my_dark_accent</item>
+        <item name="colorControlActivated">@color/my_dark_accent</item>
+        <item name="colorBackgroundFloating">@color/my_dark_dialog</item>
+        <item name="android:colorAccent">@color/my_dark_accent</item>
+        <item name="android:colorBackgroundFloating">@color/my_dark_dialog</item>
+        <item name="android:windowBackground">@color/my_dark_bg</item>
+        <item name="android:colorBackground">@color/my_dark_bg</item>
+        <item name="android:textColorPrimary">@color/my_dark_text</item>
+        <item name="android:textColorSecondary">@color/my_dark_text_sub</item>
+        <item name="android:textColorHint">@color/my_dark_text_hint</item>
+        <item name="android:statusBarColor">@color/my_dark_bg</item>
+        <item name="android:navigationBarColor">@color/my_dark_bg</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.None</item>
+
+        <item name="yamusCorner">24dp</item>
+        <item name="yamusCornerSmall">12dp</item>
+        <item name="yamusCornerPill">28dp</item>
+        <item name="yamusCoverCorner">10</item>
+        <item name="yamusRowPadding">10dp</item>
+        <item name="yamusRowDivider">0dp</item>
+        <item name="yamusCardMargin">12dp</item>
+        <item name="yamusElevation">0dp</item>
+        <item name="yamusCoverElevation">0dp</item>
+        <item name="yamusToolbarLine">0dp</item>
+        <item name="yamusToolbarLineColor">@color/my_dark_divider</item>
+        <item name="yamusTabIndicator">0dp</item>
+        <item name="yamusBarLine">0dp</item>
+        <item name="yamusBarLineColor">@color/my_dark_divider</item>
+        <item name="yamusToolbarHeight">56dp</item>
+        <item name="yamusToolbarBg">#00000000</item>
+        <item name="yamusBarBg">@color/my_dark_card</item>
+        <item name="yamusToolbarTitleSize">16sp</item>
+        <item name="yamusToolbarTitleLargeSize">22sp</item>
+        <item name="yamusCardSideMargin">16dp</item>
+        <item name="yamusHeaderMargin">20dp</item>
+        <item name="yamusSectionGap">20dp</item>
+        <item name="yamusListSideMargin">16dp</item>
+        <item name="yamusListGap">10dp</item>
+        <item name="yamusBarHeight">62dp</item>
+        <item name="yamusMiniGap">6dp</item>
+        <item name="yamusHoloDivider">0dp</item>
+        <item name="yamusFlat">false</item>
+        <item name="yamusHeaderCaps">false</item>
+        <item name="yamusTerminal">false</item>
+    </style>
+
+    <style name="Theme.YaMus.My.Light" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="yamusBg">@color/my_light_bg</item>
+        <item name="yamusCard">@color/my_light_card</item>
+        <item name="yamusCardElevated">@color/my_light_card_elevated</item>
+        <item name="yamusText">@color/my_light_text</item>
+        <item name="yamusTextSub">@color/my_light_text_sub</item>
+        <item name="yamusTextHint">@color/my_light_text_hint</item>
+        <item name="yamusAccent">@color/my_light_accent</item>
+        <item name="yamusOnAccent">@color/my_light_on_accent</item>
+        <item name="yamusDivider">@color/my_light_divider</item>
+        <item name="yamusError">@color/my_light_error</item>
+        <item name="yamusDialogBg">@color/my_light_dialog</item>
+        <item name="colorAccent">@color/my_light_accent</item>
+        <item name="colorControlActivated">@color/my_light_accent</item>
+        <item name="colorBackgroundFloating">@color/my_light_dialog</item>
+        <item name="android:colorAccent">@color/my_light_accent</item>
+        <item name="android:colorBackgroundFloating">@color/my_light_dialog</item>
+        <item name="android:windowBackground">@color/my_light_bg</item>
+        <item name="android:colorBackground">@color/my_light_bg</item>
+        <item name="android:textColorPrimary">@color/my_light_text</item>
+        <item name="android:textColorSecondary">@color/my_light_text_sub</item>
+        <item name="android:textColorHint">@color/my_light_text_hint</item>
+        <item name="android:statusBarColor">@color/my_light_bg</item>
+        <item name="android:navigationBarColor">@color/my_light_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.None</item>
+
+        <item name="yamusCorner">24dp</item>
+        <item name="yamusCornerSmall">12dp</item>
+        <item name="yamusCornerPill">28dp</item>
+        <item name="yamusCoverCorner">10</item>
+        <item name="yamusRowPadding">10dp</item>
+        <item name="yamusRowDivider">0dp</item>
+        <item name="yamusCardMargin">12dp</item>
+        <item name="yamusElevation">0dp</item>
+        <item name="yamusCoverElevation">0dp</item>
+        <item name="yamusToolbarLine">0dp</item>
+        <item name="yamusToolbarLineColor">@color/my_light_divider</item>
+        <item name="yamusTabIndicator">0dp</item>
+        <item name="yamusBarLine">0dp</item>
+        <item name="yamusBarLineColor">@color/my_light_divider</item>
+        <item name="yamusToolbarHeight">56dp</item>
+        <item name="yamusToolbarBg">#00000000</item>
+        <item name="yamusBarBg">@color/my_light_card</item>
+        <item name="yamusToolbarTitleSize">16sp</item>
+        <item name="yamusToolbarTitleLargeSize">22sp</item>
+        <item name="yamusCardSideMargin">16dp</item>
+        <item name="yamusHeaderMargin">20dp</item>
+        <item name="yamusSectionGap">20dp</item>
+        <item name="yamusListSideMargin">16dp</item>
+        <item name="yamusListGap">10dp</item>
+        <item name="yamusBarHeight">62dp</item>
+        <item name="yamusMiniGap">6dp</item>
+        <item name="yamusHoloDivider">0dp</item>
+        <item name="yamusFlat">false</item>
+        <item name="yamusHeaderCaps">false</item>
+        <item name="yamusTerminal">false</item>
+    </style>
+
+    <!--
+        Подлинная Holo из Android 4.x. Значения взяты из AOSP 4.2.2:
+        фон #000000 / #F3F3F3, акцент #33B5E5, нажатый акцент #0099CC,
+        разделители #FFFFFF26 / #0000001A, подчёркивание ActionBar 2dp.
+        Графика (кнопки, поля, переключатели, списки, seekbar, диалоги)
+        скопирована из drawable-ресурсов платформы.
+    -->
+    <style name="Theme.YaMus.Holo.Dark" parent="Theme.AppCompat.NoActionBar">
+        <item name="yamusBg">#FF000000</item>
+        <item name="yamusCard">#FF000000</item>
+        <item name="yamusCardElevated">#FF111111</item>
+        <item name="yamusText">#FFFFFFFF</item>
+        <item name="yamusTextSub">#FFBEBEBE</item>
+        <item name="yamusTextHint">#FF808080</item>
+        <item name="yamusAccent">#FF33B5E5</item>
+        <item name="yamusOnAccent">#FFFFFFFF</item>
+        <item name="yamusDivider">#26FFFFFF</item>
+        <item name="yamusError">#FFFF4444</item>
+        <item name="colorAccent">#FF33B5E5</item>
+        <item name="android:colorAccent">#FF33B5E5</item>
+        <item name="colorBackgroundFloating">#FF282828</item>
+        <item name="android:colorBackgroundFloating">#FF282828</item>
+        <item name="android:windowBackground">#FF000000</item>
+        <item name="android:colorBackground">#FF000000</item>
+        <item name="android:textColorPrimary">#FFFFFFFF</item>
+        <item name="android:textColorSecondary">#FFBEBEBE</item>
+        <item name="android:textColorHint">#FF808080</item>
+        <item name="android:textColorLink">#FF33B5E5</item>
+        <item name="android:statusBarColor">#FF000000</item>
+        <item name="android:navigationBarColor">#FF000000</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.None</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+
         <item name="yamusCorner">0dp</item>
         <item name="yamusCornerSmall">0dp</item>
         <item name="yamusCornerPill">0dp</item>
@@ -169,18 +417,269 @@
         <item name="yamusElevation">0dp</item>
         <item name="yamusCoverElevation">0dp</item>
         <item name="yamusToolbarLine">2dp</item>
-        <item name="yamusToolbarLineColor">#FF2563EB</item>
+        <item name="yamusToolbarLineColor">#FF33B5E5</item>
         <item name="yamusTabIndicator">3dp</item>
         <item name="yamusBarLine">1dp</item>
+        <item name="yamusBarLineColor">#FF33B5E5</item>
+        <item name="yamusToolbarHeight">48dp</item>
+        <item name="yamusToolbarBg">@drawable/ab_solid_dark_holo</item>
+        <item name="yamusBarBg">@drawable/ab_bottom_solid_dark_holo</item>
+        <item name="yamusToolbarTitleSize">18sp</item>
+        <item name="yamusToolbarTitleLargeSize">18sp</item>
+        <item name="yamusCardSideMargin">0dp</item>
+        <item name="yamusHeaderMargin">16dp</item>
+        <item name="yamusSectionGap">8dp</item>
+        <item name="yamusListSideMargin">0dp</item>
+        <item name="yamusListGap">0dp</item>
+        <item name="yamusBarHeight">48dp</item>
+        <item name="yamusMiniGap">0dp</item>
+        <item name="yamusHoloDivider">1dp</item>
         <item name="yamusFlat">true</item>
         <item name="yamusHeaderCaps">true</item>
+        <item name="yamusTerminal">false</item>
+
+        <item name="selectableItemBackground">@drawable/item_background_holo_dark</item>
+        <item name="selectableItemBackgroundBorderless">@drawable/item_background_holo_dark</item>
+        <item name="buttonStyle">@style/YaMus.Holo.Button.Dark</item>
+        <item name="buttonStyleSmall">@style/YaMus.Holo.Button.Dark</item>
+        <item name="editTextStyle">@style/YaMus.Holo.EditText.Dark</item>
+        <item name="seekBarStyle">@style/YaMus.Holo.SeekBar.Dark</item>
+        <item name="switchStyle">@style/YaMus.Holo.Switch.Dark</item>
+        <item name="alertDialogTheme">@style/YaMus.Holo.Dialog.Dark</item>
+        <item name="android:progressBarStyle">@style/YaMus.Holo.ProgressBar</item>
+        <item name="android:windowTitleStyle">@style/YaMus.Holo.DialogTitle.Dark</item>
+        <item name="buttonBarPositiveButtonStyle">@style/YaMus.Holo.Button.Dark</item>
+        <item name="buttonBarNegativeButtonStyle">@style/YaMus.Holo.Button.Dark</item>
+        <item name="buttonBarNeutralButtonStyle">@style/YaMus.Holo.Button.Dark</item>
+    </style>
+
+    <style name="Theme.YaMus.Holo.Light" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="yamusBg">#FFF3F3F3</item>
+        <item name="yamusCard">#FFF3F3F3</item>
+        <item name="yamusCardElevated">#FFFFFFFF</item>
+        <item name="yamusText">#FF000000</item>
+        <item name="yamusTextSub">#FF323232</item>
+        <item name="yamusTextHint">#FF808080</item>
+        <item name="yamusAccent">#FF33B5E5</item>
+        <item name="yamusOnAccent">#FFFFFFFF</item>
+        <item name="yamusDivider">#1A000000</item>
+        <item name="yamusError">#FFCC0000</item>
+        <item name="colorAccent">#FF33B5E5</item>
+        <item name="android:colorAccent">#FF33B5E5</item>
+        <item name="colorBackgroundFloating">#FFF5F5F5</item>
+        <item name="android:colorBackgroundFloating">#FFF5F5F5</item>
+        <item name="android:windowBackground">#FFF3F3F3</item>
+        <item name="android:colorBackground">#FFF3F3F3</item>
+        <item name="android:textColorPrimary">#FF000000</item>
+        <item name="android:textColorSecondary">#FF323232</item>
+        <item name="android:textColorHint">#FF808080</item>
+        <item name="android:textColorLink">#FF33B5E5</item>
+        <item name="android:statusBarColor">#FF000000</item>
+        <item name="android:navigationBarColor">#FF000000</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.None</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+
+        <item name="yamusCorner">0dp</item>
+        <item name="yamusCornerSmall">0dp</item>
+        <item name="yamusCornerPill">0dp</item>
+        <item name="yamusCoverCorner">0</item>
+        <item name="yamusRowPadding">6dp</item>
+        <item name="yamusRowDivider">1dp</item>
+        <item name="yamusCardMargin">0dp</item>
+        <item name="yamusElevation">0dp</item>
+        <item name="yamusCoverElevation">0dp</item>
+        <item name="yamusToolbarLine">2dp</item>
+        <item name="yamusToolbarLineColor">#FF33B5E5</item>
+        <item name="yamusTabIndicator">3dp</item>
+        <item name="yamusBarLine">1dp</item>
+        <item name="yamusBarLineColor">#FF33B5E5</item>
+        <item name="yamusToolbarHeight">48dp</item>
+        <item name="yamusToolbarBg">@drawable/ab_solid_light_holo</item>
+        <item name="yamusBarBg">@drawable/ab_bottom_solid_light_holo</item>
+        <item name="yamusToolbarTitleSize">18sp</item>
+        <item name="yamusToolbarTitleLargeSize">18sp</item>
+        <item name="yamusCardSideMargin">0dp</item>
+        <item name="yamusHeaderMargin">16dp</item>
+        <item name="yamusSectionGap">8dp</item>
+        <item name="yamusListSideMargin">0dp</item>
+        <item name="yamusListGap">0dp</item>
+        <item name="yamusBarHeight">48dp</item>
+        <item name="yamusMiniGap">0dp</item>
+        <item name="yamusHoloDivider">1dp</item>
+        <item name="yamusFlat">true</item>
+        <item name="yamusHeaderCaps">true</item>
+        <item name="yamusTerminal">false</item>
+
+        <item name="selectableItemBackground">@drawable/item_background_holo_light</item>
+        <item name="selectableItemBackgroundBorderless">@drawable/item_background_holo_light</item>
+        <item name="buttonStyle">@style/YaMus.Holo.Button.Light</item>
+        <item name="buttonStyleSmall">@style/YaMus.Holo.Button.Light</item>
+        <item name="editTextStyle">@style/YaMus.Holo.EditText.Light</item>
+        <item name="seekBarStyle">@style/YaMus.Holo.SeekBar.Light</item>
+        <item name="switchStyle">@style/YaMus.Holo.Switch.Light</item>
+        <item name="alertDialogTheme">@style/YaMus.Holo.Dialog.Light</item>
+        <item name="android:progressBarStyle">@style/YaMus.Holo.ProgressBar</item>
+        <item name="android:windowTitleStyle">@style/YaMus.Holo.DialogTitle.Light</item>
+        <item name="buttonBarPositiveButtonStyle">@style/YaMus.Holo.Button.Light</item>
+        <item name="buttonBarNegativeButtonStyle">@style/YaMus.Holo.Button.Light</item>
+        <item name="buttonBarNeutralButtonStyle">@style/YaMus.Holo.Button.Light</item>
+    </style>
+
+    <!-- Holo-виджеты (стили подключаются атрибутами тем выше). -->
+    <style name="YaMus.Holo.Button.Dark" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/btn_default_holo_dark</item>
+        <item name="android:textColor">@color/holo_btn_text_dark</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="YaMus.Holo.Button.Light" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/btn_default_holo_light</item>
+        <item name="android:textColor">@color/holo_btn_text_light</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="YaMus.Holo.EditText.Dark" parent="@android:style/Widget.EditText">
+        <item name="android:background">@drawable/edit_text_holo_dark</item>
+        <item name="android:textColor">?attr/yamusText</item>
+        <item name="android:textColorHint">?attr/yamusTextHint</item>
+    </style>
+
+    <style name="YaMus.Holo.EditText.Light" parent="@android:style/Widget.EditText">
+        <item name="android:background">@drawable/edit_text_holo_light</item>
+        <item name="android:textColor">?attr/yamusText</item>
+        <item name="android:textColorHint">?attr/yamusTextHint</item>
+    </style>
+
+    <style name="YaMus.Holo.SeekBar.Dark" parent="@android:style/Widget.SeekBar">
+        <item name="android:progressDrawable">@drawable/scrubber_progress_horizontal_holo_dark</item>
+        <item name="android:indeterminateDrawable">@drawable/scrubber_progress_horizontal_holo_dark</item>
+        <item name="android:thumb">@drawable/scrubber_control_selector_holo</item>
+        <item name="android:minHeight">13dp</item>
+        <item name="android:maxHeight">13dp</item>
+        <item name="android:thumbOffset">16dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="YaMus.Holo.SeekBar.Light" parent="@android:style/Widget.SeekBar">
+        <item name="android:progressDrawable">@drawable/scrubber_progress_horizontal_holo_light</item>
+        <item name="android:indeterminateDrawable">@drawable/scrubber_progress_horizontal_holo_light</item>
+        <item name="android:thumb">@drawable/scrubber_control_selector_holo</item>
+        <item name="android:minHeight">13dp</item>
+        <item name="android:maxHeight">13dp</item>
+        <item name="android:thumbOffset">16dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="YaMus.Holo.Switch.Dark" parent="">
+        <item name="track">@drawable/switch_track_holo_dark</item>
+        <item name="android:thumb">@drawable/switch_inner_holo_dark</item>
+        <item name="switchTextAppearance">@style/YaMus.Holo.SwitchText.Dark</item>
+        <item name="android:textOn">@string/holo_switch_on</item>
+        <item name="android:textOff">@string/holo_switch_off</item>
+        <item name="showText">true</item>
+        <item name="thumbTextPadding">12dp</item>
+        <item name="switchMinWidth">96dp</item>
+        <item name="switchPadding">16dp</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="YaMus.Holo.Switch.Light" parent="">
+        <item name="track">@drawable/switch_track_holo_light</item>
+        <item name="android:thumb">@drawable/switch_inner_holo_light</item>
+        <item name="switchTextAppearance">@style/YaMus.Holo.SwitchText.Light</item>
+        <item name="android:textOn">@string/holo_switch_on</item>
+        <item name="android:textOff">@string/holo_switch_off</item>
+        <item name="showText">true</item>
+        <item name="thumbTextPadding">12dp</item>
+        <item name="switchMinWidth">96dp</item>
+        <item name="switchPadding">16dp</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="YaMus.Holo.SwitchText.Dark" parent="@android:style/TextAppearance.Small">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">#FFBEBEBE</item>
+    </style>
+
+    <style name="YaMus.Holo.SwitchText.Light" parent="@android:style/TextAppearance.Small">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+    </style>
+
+    <style name="YaMus.Holo.ProgressBar" parent="@android:style/Widget.ProgressBar">
+        <item name="android:indeterminateDrawable">@drawable/yamus_progress_indeterminate</item>
+    </style>
+
+    <style name="YaMus.Holo.DialogTitle.Dark" parent="@android:style/Widget.TextView">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">?attr/yamusAccent</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="YaMus.Holo.DialogTitle.Light" parent="@android:style/Widget.TextView">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">?attr/yamusAccent</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <!-- Диалоги: 9-patch из AOSP, синий заголовок, фон #282828 / #F5F5F5. -->
+    <style name="YaMus.Holo.Dialog.Dark" parent="Theme.YaMus.Holo.Dark">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowBackground">@drawable/dialog_full_holo_dark</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.Dialog</item>
+        <item name="android:windowSoftInputMode">stateUnspecified|adjustPan</item>
+        <item name="android:colorBackground">#FF282828</item>
+        <item name="android:colorBackgroundFloating">#FF282828</item>
+        <item name="colorBackgroundFloating">#FF282828</item>
+        <item name="android:windowTitleStyle">@style/YaMus.Holo.DialogTitle.Dark</item>
+        <item name="buttonBarPositiveButtonStyle">@style/YaMus.Holo.Button.Dark</item>
+        <item name="buttonBarNegativeButtonStyle">@style/YaMus.Holo.Button.Dark</item>
+        <item name="buttonBarNeutralButtonStyle">@style/YaMus.Holo.Button.Dark</item>
+    </style>
+
+    <style name="YaMus.Holo.Dialog.Light" parent="Theme.YaMus.Holo.Light">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowBackground">@drawable/dialog_full_holo_light</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.YaMus.Dialog</item>
+        <item name="android:windowSoftInputMode">stateUnspecified|adjustPan</item>
+        <item name="android:colorBackground">#FFF5F5F5</item>
+        <item name="android:colorBackgroundFloating">#FFF5F5F5</item>
+        <item name="colorBackgroundFloating">#FFF5F5F5</item>
+        <item name="android:windowTitleStyle">@style/YaMus.Holo.DialogTitle.Light</item>
+        <item name="buttonBarPositiveButtonStyle">@style/YaMus.Holo.Button.Light</item>
+        <item name="buttonBarNegativeButtonStyle">@style/YaMus.Holo.Button.Light</item>
+        <item name="buttonBarNeutralButtonStyle">@style/YaMus.Holo.Button.Light</item>
     </style>
 
     <!--
-        Терминал: те же прямые углы, но ещё плотнее, с тонкой акцентной
-        линией, моноширинным шрифтом и приглашением с мигающим курсором.
-        Цвета по-прежнему берутся из палитры: на чёрной теме акцент даёт
-        янтарный терминал, на тёмной и светлой — синий.
+        Терминал: прямые углы, плотные строки, моноширинный шрифт
+        и приглашение с мигающим курсором. Цвета берутся из палитры.
     -->
     <style name="Theme.YaMus.Black.Terminal" parent="Theme.YaMus.Black">
         <item name="yamusCorner">0dp</item>
@@ -196,6 +695,7 @@
         <item name="yamusToolbarLineColor">#FFFFCC00</item>
         <item name="yamusTabIndicator">2dp</item>
         <item name="yamusBarLine">1dp</item>
+        <item name="yamusBarLineColor">#FF262626</item>
         <item name="yamusFlat">true</item>
         <item name="yamusHeaderCaps">true</item>
         <item name="yamusTerminal">true</item>
@@ -215,6 +715,7 @@
         <item name="yamusToolbarLineColor">#FF3B82F6</item>
         <item name="yamusTabIndicator">2dp</item>
         <item name="yamusBarLine">1dp</item>
+        <item name="yamusBarLineColor">#FF22304A</item>
         <item name="yamusFlat">true</item>
         <item name="yamusHeaderCaps">true</item>
         <item name="yamusTerminal">true</item>
@@ -234,6 +735,7 @@
         <item name="yamusToolbarLineColor">#FF2563EB</item>
         <item name="yamusTabIndicator">2dp</item>
         <item name="yamusBarLine">1dp</item>
+        <item name="yamusBarLineColor">#FFE5E7EB</item>
         <item name="yamusFlat">true</item>
         <item name="yamusHeaderCaps">true</item>
         <item name="yamusTerminal">true</item>

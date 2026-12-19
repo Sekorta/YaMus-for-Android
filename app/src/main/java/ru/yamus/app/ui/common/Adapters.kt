@@ -169,7 +169,12 @@ object TrackRowBinder {
             cover.scaleType = ImageView.ScaleType.CENTER_CROP
             Glide.with(row)
                 .load(model)
-                .apply(coverOptions(row.context, 6))
+                .apply(
+                    coverOptions(
+                        row.context,
+                        if (ThemeManager.isMaterialYou(row.context)) 10 else 6
+                    )
+                )
                 .into(cover)
         }
     }
@@ -192,7 +197,7 @@ object TrackRowBinder {
         } else {
             val out = TypedValue()
             row.context.theme.resolveAttribute(
-                android.R.attr.selectableItemBackground, out, true
+                androidx.appcompat.R.attr.selectableItemBackground, out, true
             )
             row.setBackgroundResource(out.resourceId)
         }
@@ -430,7 +435,12 @@ object AlbumRowBinder {
                 cover.scaleType = ImageView.ScaleType.CENTER_CROP
                 Glide.with(row)
                     .load(url)
-                    .apply(coverOptions(row.context, 8))
+                    .apply(
+                        coverOptions(
+                            row.context,
+                            if (ThemeManager.isMaterialYou(row.context)) 12 else 8
+                        )
+                    )
                     .into(cover)
             }
         }
@@ -502,7 +512,12 @@ class PlaylistAdapter(
         } else {
             Glide.with(row)
                 .load(url)
-                .apply(coverOptions(row.context, 8))
+                .apply(
+                    coverOptions(
+                        row.context,
+                        if (ThemeManager.isMaterialYou(row.context)) 12 else 8
+                    )
+                )
                 .into(cover)
         }
 

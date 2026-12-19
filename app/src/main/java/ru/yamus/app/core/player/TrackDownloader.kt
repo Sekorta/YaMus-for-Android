@@ -1,9 +1,12 @@
 package ru.yamus.app.core.player
 
+import android.os.Build
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import ru.yamus.app.core.auth.TokenStorage
+import ru.yamus.app.core.download.FlacMp4Extractor
+import ru.yamus.app.core.download.LibraryStorage
 import java.io.File
 
 /**
@@ -78,7 +81,24 @@ object TrackDownloader {
                 temp.delete()
                 return null
             }
-            if (!temp.renameTo(target)) {
+            if (LibraryStorage.isFlacMp4(source.codec)) {
+                // FLAC в MP4 некоторые прошивки (например, MIUI) отдают в
+                // NuPlayer offload, где он обрывается через пару секунд.
+                // Пересобираем в обычный .flac: его декодирует штатный
+                // программный декодер, и звук идёт с начала до конца.
+                val extracted = File(dir, target.name + ".extract")
+                extracted.delete()
+                if (!FlacMp4Extractor.extract(temp, extracted)) {
+                    extracted.delete()
+                    temp.delete()
+                    return null
+                }
+                temp.delete()
+                if (!extracted.renameTo(target)) {
+                    extracted.delete()
+                    return null
+                }
+            } else if (!temp.renameTo(target)) {
                 temp.delete()
                 return null
             }
@@ -105,12 +125,23 @@ object TrackDownloader {
             val dir = cacheDir(context)
             if (!dir.exists()) return@withContext null
             val prefix = "$trackId-${TokenStorage.quality}."
-            dir.listFiles()?.firstOrNull {
+            val files = dir.listFiles()?.filter {
                 it.isFile &&
                     !it.name.endsWith(".part") &&
                     it.name.startsWith(prefix) &&
                     it.length() > 0
-            }?.also {
+            }.orEmpty()
+            val chosen = if (Build.VERSION.SDK_INT < 21) {
+                // Старый кэш мог сохранить AAC-MP4 от версии, которая ещё
+                // не просила MP3 отдельно. Такой файл на Android 4.x может
+                // не проигрываться, поэтому берём MP3, затем FLAC, а
+                // неподходящие контейнеры игнорируем и скачиваем заново.
+                files.firstOrNull { it.extension.equals("mp3", ignoreCase = true) }
+                    ?: files.firstOrNull { it.extension.equals("flac", ignoreCase = true) }
+            } else {
+                files.firstOrNull()
+            }
+            chosen?.also {
                 // Отмечаем файл как недавно использованный: кэш работает по LRU.
                 it.setLastModified(System.currentTimeMillis())
             }
@@ -189,6 +220,7 @@ object TrackDownloader {
 
     private fun fileName(trackId: String, source: StreamProxy.Source): String {
         val ext = when {
+            LibraryStorage.isFlacMp4(source.codec) -> "flac"
             source.contentType.contains("flac") -> "flac"
             source.contentType.contains("mp4") -> "m4a"
             source.contentType.contains("aac") -> "aac"

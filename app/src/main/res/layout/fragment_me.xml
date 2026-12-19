@@ -65,9 +65,9 @@
         android:id="@+id/likedRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginRight="16dp"
+        android:layout_marginLeft="?attr/yamusListSideMargin"
+        android:layout_marginTop="?attr/yamusListGap"
+        android:layout_marginRight="?attr/yamusListSideMargin"
         android:clickable="true"
         android:focusable="true"
         app:cardBackgroundColor="?attr/yamusCard"
@@ -128,13 +128,18 @@
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="?attr/yamusHoloDivider"
+        android:background="?attr/yamusDivider" />
+
     <androidx.cardview.widget.CardView
         android:id="@+id/downloadsRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginRight="16dp"
+        android:layout_marginLeft="?attr/yamusListSideMargin"
+        android:layout_marginTop="?attr/yamusListGap"
+        android:layout_marginRight="?attr/yamusListSideMargin"
         android:clickable="true"
         android:focusable="true"
         app:cardBackgroundColor="?attr/yamusCard"
@@ -199,8 +204,8 @@
         android:id="@+id/playlistsHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="20dp"
-        android:layout_marginTop="18dp"
+        android:layout_marginLeft="?attr/yamusHeaderMargin"
+        android:layout_marginTop="?attr/yamusSectionGap"
         android:layout_marginBottom="4dp"
         android:text="@string/playlists"
         android:textColor="?attr/yamusTextSub"

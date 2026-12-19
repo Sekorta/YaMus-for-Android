@@ -24,52 +24,63 @@
         android:background="?attr/yamusBg"
         android:orientation="vertical">
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp">
+            android:layout_height="?attr/yamusToolbarHeight"
+            android:background="?attr/yamusToolbarBg">
+
+            <TextView
+                android:id="@+id/playerHeader"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingLeft="104dp"
+                android:paddingRight="104dp"
+                android:text="@string/now_playing"
+                android:textColor="?attr/yamusTextSub"
+                android:textSize="13sp" />
 
             <ru.yamus.app.ui.common.IconView
                 android:id="@+id/backButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:layout_gravity="left|center_vertical"
+                android:layout_marginLeft="4dp"
                 android:background="?attr/selectableItemBackground"
                 android:contentDescription="@string/close_player"
                 android:padding="12dp"
                 app:srcCompat="@drawable/ic_back"
                 app:yamusTint="?attr/yamusText" />
 
-            <TextView
-                android:id="@+id/playerHeader"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/now_playing"
-                android:textColor="?attr/yamusTextSub"
-                android:textSize="13sp" />
+                android:layout_gravity="right|center_vertical"
+                android:layout_marginRight="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <ru.yamus.app.ui.common.IconView
-                android:id="@+id/dislikeButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackground"
-                android:padding="12dp"
-                app:srcCompat="@drawable/ic_thumb_down"
-                app:yamusTint="?attr/yamusText" />
+                <ru.yamus.app.ui.common.IconView
+                    android:id="@+id/dislikeButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="12dp"
+                    app:srcCompat="@drawable/ic_thumb_down"
+                    app:yamusTint="?attr/yamusText" />
 
-            <ru.yamus.app.ui.common.IconView
-                android:id="@+id/likeButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackground"
-                android:padding="12dp"
-                app:srcCompat="@drawable/ic_heart_outline"
-                app:yamusTint="?attr/yamusText" />
-        </LinearLayout>
+                <ru.yamus.app.ui.common.IconView
+                    android:id="@+id/likeButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="12dp"
+                    app:srcCompat="@drawable/ic_heart_outline"
+                    app:yamusTint="?attr/yamusText" />
+            </LinearLayout>
+        </FrameLayout>
 
         <View
             android:layout_width="match_parent"

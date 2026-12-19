@@ -59,39 +59,88 @@ object TrackUrlResolver {
         Attempt("nq", listOf("mp3", "aac", "aac-mp4", "he-aac", "he-aac-mp4"))
     )
 
-    suspend fun resolve(track: Track): StreamProxy.Source? = withContext(Dispatchers.IO) {
-        val trackId = track.id
-        if (trackId.isBlank()) return@withContext null
-
-        val attempts = when (TokenStorage.quality) {
+    /**
+     * На Android 4.x (API < 21) сначала просим только MP3.
+     *
+     * Если в списке codecs есть `aac-mp4` или `he-aac-mp4`, Яндекс почти
+     * всегда выбирает AAC в MP4-контейнере, даже когда первым указан `mp3`.
+     * На старых прошивках такой поток либо не открывается, либо роняет
+     * media server. Отдельные запросы только с `mp3` гарантированно дают
+     * обычный MP3; AAC/MP4 остаётся лишь запасным вариантом.
+     */
+    private fun oldAndroidAttempts(quality: String): List<Attempt> {
+        val mp3Only = when (quality) {
+            TokenStorage.QUALITY_LOW -> listOf(
+                Attempt("lq", listOf("mp3")),
+                Attempt("nq", listOf("mp3"))
+            )
+            TokenStorage.QUALITY_MEDIUM -> listOf(
+                Attempt("nq", listOf("mp3"))
+            )
+            else -> listOf(
+                Attempt("hq", listOf("mp3")),
+                Attempt("nq", listOf("mp3"))
+            )
+        }
+        val fallback = when (quality) {
             TokenStorage.QUALITY_LOW -> lowAttempts
             TokenStorage.QUALITY_MEDIUM -> mediumAttempts
             else -> maxAttempts()
         }
+        return mp3Only + fallback
+    }
 
-        // На старых Android FLAC/AAC в контейнерах может не проигрываться,
-        // поэтому там начинаем с обычного MP3.
-        val ordered = if (Build.VERSION.SDK_INT < 21) {
-            attempts.sortedBy { if (it.codecs.contains("mp3")) 0 else 1 }
-        } else {
-            attempts
-        }
+    suspend fun resolve(track: Track): StreamProxy.Source? = withContext(Dispatchers.IO) {
+        val trackId = track.id
+        if (trackId.isBlank()) return@withContext null
 
-        for (attempt in ordered) {
-            val source = tryResolve(trackId, attempt)
+        val attempts = attemptsFor()
+        for (attempt in attempts) {
+            val source = tryResolve(trackId, attempt, "encraw")
             if (source != null) return@withContext source
         }
         null
     }
 
-    private fun tryResolve(trackId: String, attempt: Attempt): StreamProxy.Source? {
+    /**
+     * Нешифрованный поток (`transports=raw`): тот же кодек и качество, что и
+     * у [resolve], но без AES. Современные прошивки умеют играть такую
+     * подписанную ссылку напрямую, без локального прокси.
+     */
+    suspend fun resolveRaw(track: Track): StreamProxy.Source? = withContext(Dispatchers.IO) {
+        val trackId = track.id
+        if (trackId.isBlank()) return@withContext null
+        if (Build.VERSION.SDK_INT < 21) return@withContext null
+
+        val attempts = attemptsFor()
+        for (attempt in attempts) {
+            val source = tryResolve(trackId, attempt, "raw")
+            if (source != null) return@withContext source
+        }
+        null
+    }
+
+    private fun attemptsFor(): List<Attempt> {
+        val quality = TokenStorage.quality
+        return if (Build.VERSION.SDK_INT < 21) {
+            oldAndroidAttempts(quality)
+        } else {
+            when (quality) {
+                TokenStorage.QUALITY_LOW -> lowAttempts
+                TokenStorage.QUALITY_MEDIUM -> mediumAttempts
+                else -> maxAttempts()
+            }
+        }
+    }
+
+    private fun tryResolve(trackId: String, attempt: Attempt, transport: String): StreamProxy.Source? {
         val timestamp = System.currentTimeMillis() / 1000L
         val payload = buildString {
             append(timestamp)
             append(trackId)
             append(attempt.quality)
             attempt.codecs.forEach { append(it) }
-            append("encraw")
+            append(transport)
         }
         val sign = sign(payload) ?: return null
 
@@ -100,7 +149,7 @@ object TrackUrlResolver {
             .addQueryParameter("trackId", trackId)
             .addQueryParameter("quality", attempt.quality)
             .addQueryParameter("codecs", attempt.codecs.joinToString(","))
-            .addQueryParameter("transports", "encraw")
+            .addQueryParameter("transports", transport)
             .addQueryParameter("sign", sign)
             .build()
 
@@ -123,14 +172,32 @@ object TrackUrlResolver {
                 val info = ApiClient.gson.fromJson(body, FileInfoResponse::class.java)
                     ?.result?.downloadInfo ?: return null
                 val link = info.url ?: info.urls?.firstOrNull() ?: return null
-                val key = if (info.transport == "encraw") info.key else null
-                if (key.isNullOrBlank()) return null
-                StreamProxy.Source(
-                    url = link,
-                    keyHex = key,
-                    contentType = contentType(info.codec),
-                    codec = info.codec.orEmpty()
-                )
+                val sourceTransport = info.transport.orEmpty()
+                if (transport == "raw") {
+                    // Если сервер всё же вернул encraw, напрямую играть нельзя —
+                    // такой ответ обработает обычный resolve() через прокси.
+                    if (sourceTransport == "encraw") return null
+                    if (sourceTransport.isNotBlank() && sourceTransport != "raw") return null
+                    StreamProxy.Source(
+                        url = link,
+                        keyHex = null,
+                        contentType = contentType(info.codec),
+                        codec = info.codec.orEmpty()
+                    )
+                } else {
+                    val key = if (sourceTransport == "encraw" || sourceTransport.isBlank()) {
+                        info.key
+                    } else {
+                        null
+                    }
+                    if (key.isNullOrBlank()) return null
+                    StreamProxy.Source(
+                        url = link,
+                        keyHex = key,
+                        contentType = contentType(info.codec),
+                        codec = info.codec.orEmpty()
+                    )
+                }
             }
         } catch (_: Exception) {
             null

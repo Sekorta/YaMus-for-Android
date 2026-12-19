@@ -19,28 +19,29 @@ import kotlinx.coroutines.launch
 object SettingsDialog {
 
     fun show(activity: Activity) {
-        val items = arrayOf(
-            "${activity.getString(R.string.quality)}: ${qualityLabel(activity)}",
-            "${activity.getString(R.string.theme)}: ${themeLabel(activity)}",
-            "${activity.getString(R.string.style)}: ${styleLabel(activity)}",
-            "${activity.getString(R.string.clear_cache)} (${CacheManager.formatSize(CacheManager.size(activity))})",
-            activity.getString(R.string.links_title),
-            activity.getString(R.string.open_link_from_clipboard),
-            activity.getString(R.string.logout)
+        val items = ArrayList<String>()
+        val actions = ArrayList<() -> Unit>()
+
+        items.add("${activity.getString(R.string.quality)}: ${qualityLabel(activity)}")
+        actions.add { showQuality(activity) }
+        items.add("${activity.getString(R.string.theme)}: ${themeLabel(activity)}")
+        actions.add { showTheme(activity) }
+        items.add("${activity.getString(R.string.style)}: ${styleLabel(activity)}")
+        actions.add { showStyle(activity) }
+        items.add(
+            "${activity.getString(R.string.clear_cache)} (${CacheManager.formatSize(CacheManager.size(activity))})"
         )
+        actions.add { clearCache(activity) }
+        items.add(activity.getString(R.string.links_title))
+        actions.add { LinkSettings.showMenu(activity) }
+        items.add(activity.getString(R.string.open_link_from_clipboard))
+        actions.add { LinkSettings.openFromClipboard(activity) }
+        items.add(activity.getString(R.string.logout))
+        actions.add { confirmLogout(activity) }
+
         val dialog = AlertDialog.Builder(activity)
             .setTitle(R.string.settings)
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> showQuality(activity)
-                    1 -> showTheme(activity)
-                    2 -> showStyle(activity)
-                    3 -> clearCache(activity)
-                    4 -> LinkSettings.showMenu(activity)
-                    5 -> LinkSettings.openFromClipboard(activity)
-                    6 -> confirmLogout(activity)
-                }
-            }
+            .setItems(items.toTypedArray()) { _, which -> actions[which]() }
             .setNegativeButton(R.string.cancel, null)
             .show()
         styleTerminalDialog(dialog)
@@ -52,10 +53,21 @@ object SettingsDialog {
         else -> activity.getString(R.string.quality_max)
     }
 
-    private fun themeLabel(activity: Activity): String = when (TokenStorage.theme) {
-        TokenStorage.THEME_BLACK -> activity.getString(R.string.theme_black)
-        TokenStorage.THEME_LIGHT -> activity.getString(R.string.theme_light)
-        else -> activity.getString(R.string.theme_dark)
+    private fun themeLabel(activity: Activity): String {
+        if (TokenStorage.style == TokenStorage.STYLE_HOLO) {
+            return activity.getString(
+                if (TokenStorage.holoTheme == TokenStorage.HOLO_THEME_LIGHT) {
+                    R.string.theme_holo_light
+                } else {
+                    R.string.theme_holo_dark
+                }
+            )
+        }
+        return when (TokenStorage.theme) {
+            TokenStorage.THEME_BLACK -> activity.getString(R.string.theme_black)
+            TokenStorage.THEME_LIGHT -> activity.getString(R.string.theme_light)
+            else -> activity.getString(R.string.theme_dark)
+        }
     }
 
     private fun styleLabel(activity: Activity): String = when (TokenStorage.style) {
@@ -89,21 +101,38 @@ object SettingsDialog {
     }
 
     private fun showTheme(activity: Activity) {
-        val values = arrayOf(
-            TokenStorage.THEME_BLACK,
-            TokenStorage.THEME_DARK,
-            TokenStorage.THEME_LIGHT
-        )
-        val labels = arrayOf(
-            activity.getString(R.string.theme_black),
-            activity.getString(R.string.theme_dark),
-            activity.getString(R.string.theme_light)
-        )
-        val checked = values.indexOf(TokenStorage.theme).coerceAtLeast(0)
+        val holo = TokenStorage.style == TokenStorage.STYLE_HOLO
+        val values: Array<String>
+        val labels: Array<String>
+        val current: String
+        if (holo) {
+            values = arrayOf(
+                TokenStorage.HOLO_THEME_DARK,
+                TokenStorage.HOLO_THEME_LIGHT
+            )
+            labels = arrayOf(
+                activity.getString(R.string.theme_holo_dark),
+                activity.getString(R.string.theme_holo_light)
+            )
+            current = TokenStorage.holoTheme
+        } else {
+            values = arrayOf(
+                TokenStorage.THEME_BLACK,
+                TokenStorage.THEME_DARK,
+                TokenStorage.THEME_LIGHT
+            )
+            labels = arrayOf(
+                activity.getString(R.string.theme_black),
+                activity.getString(R.string.theme_dark),
+                activity.getString(R.string.theme_light)
+            )
+            current = TokenStorage.theme
+        }
+        val checked = values.indexOf(current).coerceAtLeast(0)
         val dialog = AlertDialog.Builder(activity)
             .setTitle(R.string.theme)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
-                TokenStorage.theme = values[which]
+                if (holo) TokenStorage.holoTheme = values[which] else TokenStorage.theme = values[which]
                 dialog.dismiss()
                 activity.recreate()
             }

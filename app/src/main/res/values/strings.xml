@@ -43,10 +43,14 @@
     <string name="theme_black">Чёрная</string>
     <string name="theme_dark">Тёмная (синяя)</string>
     <string name="theme_light">Светлая</string>
+    <string name="theme_holo_dark">Чёрная</string>
+    <string name="theme_holo_light">Белая</string>
     <string name="style">Стиль</string>
     <string name="style_modern">Material You</string>
     <string name="style_holo">Holo</string>
     <string name="style_terminal">Терминал</string>
+    <string name="holo_switch_on">ВКЛ</string>
+    <string name="holo_switch_off">ВЫКЛ</string>
     <string name="terminal_prompt_home">yamus@android:~/home$</string>
     <string name="terminal_prompt_search">yamus@android:~/search$</string>
     <string name="terminal_prompt_me">yamus@android:~/me$</string>

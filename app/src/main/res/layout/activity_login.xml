@@ -99,7 +99,7 @@
                     android:inputType="text"
                     android:maxLines="3"
                     android:textColor="?attr/yamusText"
-                    android:textColorHint="?attr/yamusTextSub"
+                    android:textColorHint="?attr/yamusTextHint"
                     android:textSize="14sp" />
 
                 <Button

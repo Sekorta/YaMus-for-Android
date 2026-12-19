@@ -21,6 +21,10 @@ import javax.crypto.spec.SecretKeySpec
  * позволяет не скачивать трек целиком и поддерживает перемотку: MediaPlayer
  * запрашивает Range, мы открываем upstream с выровненного по 16 байтам смещения
  * и инициализируем счётчик AES с нужного блока.
+ *
+ * Ответы строятся по RFC 9110: запрос без Range получает 200 OK с полным
+ * файлом (некоторые прошивки не принимают 206 без запрошенного диапазона),
+ * а 206 Partial Content отдаётся только на корректный Range.
  */
 object StreamProxy {
 
@@ -30,6 +34,16 @@ object StreamProxy {
         val contentType: String = "audio/mpeg",
         /** Кодек из ответа API: mp3, aac, aac-mp4, flac, flac-mp4. */
         val codec: String = ""
+    )
+
+    /** Разобранный заголовок Range: один диапазон байтов. */
+    private data class RangeRequest(
+        /** Начало диапазона; для суффикса `-N` хранится -N. */
+        val start: Long,
+        /** Конец диапазона включительно или -1, если не указан. */
+        val end: Long,
+        /** Суффиксная форма `bytes=-N`: последние N байт файла. */
+        val suffix: Boolean = false
     )
 
     private val started = AtomicBoolean(false)
@@ -86,22 +100,18 @@ object StreamProxy {
             val input = BufferedInputStream(client.getInputStream())
             val reader = BufferedReader(InputStreamReader(input, "ISO-8859-1"))
             val requestLine = reader.readLine() ?: return
-            var rangeStart = 0L
-            var rangeEnd = -1L
+            var rangeHeader: String? = null
             var line: String? = reader.readLine()
             while (!line.isNullOrEmpty()) {
                 if (line.startsWith("Range:", ignoreCase = true)) {
-                    val value = line.substringAfter("=", "").trim()
-                    val parts = value.split("-")
-                    rangeStart = parts.getOrNull(0)?.trim()?.toLongOrNull() ?: 0L
-                    rangeEnd = parts.getOrNull(1)?.trim()?.toLongOrNull() ?: -1L
+                    rangeHeader = line.substringAfter(":", "").trim()
                 }
                 line = reader.readLine()
             }
             val current = source ?: return
             val headOnly = requestLine.startsWith("HEAD", ignoreCase = true)
-            android.util.Log.d("YaMusProxy", "client: $requestLine range=$rangeStart-$rangeEnd")
-            serve(client.getOutputStream(), current, rangeStart, rangeEnd, headOnly)
+            android.util.Log.d("YaMusProxy", "client: $requestLine range=${rangeHeader ?: "-"}")
+            serve(client.getOutputStream(), current, rangeHeader, headOnly)
         } catch (e: Exception) {
             android.util.Log.w("YaMusProxy", "client failed: ${e.javaClass.simpleName}: ${e.message}")
         } finally {
@@ -112,58 +122,173 @@ object StreamProxy {
         }
     }
 
+    /**
+     * Разбирает заголовок Range. Возвращает null, если диапазон отсутствует
+     * или задан в неподдерживаемой форме (несколько диапазонов, мусор) —
+     * тогда по RFC сервер вправе отдать файл целиком как 200 OK.
+     */
+    private fun parseRange(header: String?): RangeRequest? {
+        if (header.isNullOrBlank()) return null
+        val value = header.trim()
+        if (!value.startsWith("bytes=", ignoreCase = true)) return null
+        // Составные диапазоны (через запятую) не поддерживаем: отдаём весь файл.
+        if (value.indexOf(',') >= 0) return null
+        val spec = value.substring(5).trim()
+        val dash = spec.indexOf('-')
+        if (dash < 0) return null
+        val first = spec.substring(0, dash).trim()
+        val second = spec.substring(dash + 1).trim()
+        return if (first.isEmpty()) {
+            val count = second.toLongOrNull() ?: return null
+            if (count <= 0) return null
+            RangeRequest(start = -count, end = -1, suffix = true)
+        } else {
+            val start = first.toLongOrNull() ?: return null
+            if (start < 0) return null
+            if (second.isEmpty()) {
+                RangeRequest(start = start, end = -1)
+            } else {
+                val end = second.toLongOrNull() ?: return null
+                if (end < start) return null
+                RangeRequest(start = start, end = end)
+            }
+        }
+    }
+
+    /** Сколько раз подряд пробуем переподключиться к источнику. */
+    private const val MAX_CONSECUTIVE_RETRIES = 4
+
+    /** Общий предохранитель от бесконечной серии обрывов на одном ответе. */
+    private const val MAX_TOTAL_RECONNECTS = 96
+
+    private fun openUpstream(src: Source, aligned: Long): HttpURLConnection {
+        return (URL(src.url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 20000
+            readTimeout = 30000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Mozilla/5.0")
+            setRequestProperty("Accept", "*/*")
+            if (aligned > 0) setRequestProperty("Range", "bytes=$aligned-")
+        }
+    }
+
+    private fun upstreamTotal(connection: HttpURLConnection): Long {
+        val contentRange = connection.getHeaderField("Content-Range")
+        if (contentRange != null) {
+            val value = contentRange.substringAfterLast("/", "").toLongOrNull() ?: -1L
+            if (value > 0) return value
+        }
+        val lengthHeader = connection.getHeaderField("Content-Length")
+        return lengthHeader?.toLongOrNull() ?: connection.contentLength.toLong()
+    }
+
+    private fun openInitial(src: Source, aligned: Long): HttpURLConnection? {
+        var attempt = 0
+        while (attempt < 3) {
+            if (attempt > 0) {
+                try {
+                    Thread.sleep(250L * attempt)
+                } catch (_: InterruptedException) {
+                }
+            }
+            val connection = try {
+                openUpstream(src, aligned)
+            } catch (e: Exception) {
+                android.util.Log.w(
+                    "YaMusProxy",
+                    "upstream open failed: ${e.javaClass.simpleName}: ${e.message}"
+                )
+                null
+            }
+            if (connection != null) {
+                val code = try {
+                    connection.responseCode
+                } catch (_: Exception) {
+                    -1
+                }
+                if (code == HttpURLConnection.HTTP_OK || code == HttpURLConnection.HTTP_PARTIAL) {
+                    return connection
+                }
+                android.util.Log.w("YaMusProxy", "upstream initial got $code")
+                try {
+                    connection.disconnect()
+                } catch (_: Exception) {
+                }
+            }
+            attempt++
+        }
+        return null
+    }
+
     private fun serve(
         output: OutputStream,
         src: Source,
-        start: Long,
-        requestedEnd: Long,
+        rangeHeader: String?,
         headOnly: Boolean
     ) {
-        val aligned = start - (start % 16L)
         var connection: HttpURLConnection? = null
         try {
-            connection = (URL(src.url).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 20000
-                readTimeout = 30000
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "Mozilla/5.0")
-                setRequestProperty("Accept", "*/*")
-                if (aligned > 0) setRequestProperty("Range", "bytes=$aligned-")
+            val requested = parseRange(rangeHeader)
+            val preambleStart = when {
+                requested == null -> 0L
+                requested.suffix -> 0L
+                else -> requested.start
             }
-
-            val code = connection.responseCode
-            android.util.Log.d("YaMusProxy", "upstream $code for ${src.url.take(60)}")
-            if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) {
+            val alignedStart = preambleStart - (preambleStart % 16L)
+            connection = openInitial(src, alignedStart)
+            if (connection == null) {
+                android.util.Log.w("YaMusProxy", "upstream unavailable for ${src.url.take(60)}")
                 writeError(output)
                 return
             }
 
-            val contentRange = connection.getHeaderField("Content-Range")
-            var total = -1L
-            if (contentRange != null) {
-                total = contentRange.substringAfterLast("/", "").toLongOrNull() ?: -1L
-            }
-            if (total <= 0) {
-                val lengthHeader = connection.getHeaderField("Content-Length")
-                total = lengthHeader?.toLongOrNull() ?: connection.contentLength.toLong()
-            }
+            val code = connection.responseCode
+            android.util.Log.d("YaMusProxy", "upstream $code for ${src.url.take(60)}")
+            val total = upstreamTotal(connection)
+            var upstreamStart = if (code == HttpURLConnection.HTTP_PARTIAL) alignedStart else 0L
 
-            val upstreamStart = if (code == HttpURLConnection.HTTP_PARTIAL) aligned else 0L
-            val skip = (start - upstreamStart).coerceAtLeast(0L)
-            val end = when {
-                requestedEnd >= 0 && total > 0 -> minOf(requestedEnd, total - 1)
-                total > 0 -> total - 1
-                else -> -1L
+            // Определяем итоговый диапазон ответа.
+            var status = "200 OK"
+            var start = 0L
+            var end = if (total > 0) total - 1 else -1L
+            if (requested != null) {
+                if (requested.suffix) {
+                    if (total <= 0) {
+                        // Без общего размера суффикс вычислить нельзя — отдаём файл целиком.
+                        status = "200 OK"
+                    } else {
+                        start = (total - (-requested.start)).coerceAtLeast(0L)
+                        end = total - 1
+                        status = "206 Partial Content"
+                    }
+                } else {
+                    if (total > 0 && requested.start >= total) {
+                        writeRangeNotSatisfiable(output, total)
+                        return
+                    }
+                    start = requested.start
+                    end = when {
+                        total > 0 -> if (requested.end >= 0) minOf(requested.end, total - 1) else total - 1
+                        requested.end >= 0 -> requested.end
+                        else -> -1L
+                    }
+                    status = "206 Partial Content"
+                }
             }
-            val length = if (total > 0 && end >= 0) end - start + 1 else -1L
+            val length = if (end >= 0) end - start + 1 else -1L
 
             val headers = StringBuilder()
-            headers.append("HTTP/1.1 206 Partial Content\r\n")
+            headers.append("HTTP/1.1 ").append(status).append("\r\n")
             headers.append("Content-Type: ").append(src.contentType).append("\r\n")
             headers.append("Accept-Ranges: bytes\r\n")
-            if (total > 0 && end >= 0) {
-                headers.append("Content-Range: bytes ").append(start).append('-')
-                    .append(end).append('/').append(total).append("\r\n")
+            if (status.startsWith("206")) {
+                if (total > 0 && end >= 0) {
+                    headers.append("Content-Range: bytes ").append(start).append('-')
+                        .append(end).append('/').append(total).append("\r\n")
+                } else if (end >= 0) {
+                    headers.append("Content-Range: bytes ").append(start).append('-')
+                        .append(end).append("/*\r\n")
+                }
             }
             if (length > 0) {
                 headers.append("Content-Length: ").append(length).append("\r\n")
@@ -173,59 +298,154 @@ object StreamProxy {
             output.flush()
             if (headOnly) return
 
-            val cipher = src.keyHex?.takeIf { it.isNotBlank() }?.let { createCipher(it, upstreamStart) }
-            val input = connection.inputStream
-            val buffer = ByteArray(64 * 1024)
+            // Позиция в исходном (расшифрованном) файле, которую отдадим следующей.
+            var pos = start
+            var retries = 0
+            var totalReconnects = 0
             // Как и в TrackDownloader: расшифровываем в переиспользуемый буфер,
             // чтобы не плодить мусор и не провоцировать частые GC при проигрывании.
-            val plain = if (cipher != null) ByteArray(64 * 1024 + 32) else null
-            var useOffsetUpdate = cipher != null
-            var skipped = 0L
-            var written = 0L
+            val buffer = ByteArray(64 * 1024)
+            val plain = ByteArray(64 * 1024 + 32)
 
             while (true) {
-                val read = input.read(buffer)
-                if (read <= 0) break
-                var data = buffer
-                var offset = 0
-                var count = read
-                if (cipher != null && plain != null) {
-                    if (useOffsetUpdate) {
-                        val decrypted = try {
-                            cipher.update(buffer, 0, read, plain, 0)
-                        } catch (_: Exception) {
-                            useOffsetUpdate = false
-                            -1
-                        }
+                val stream = try {
+                    connection!!.inputStream
+                } catch (e: Exception) {
+                    android.util.Log.w(
+                        "YaMusProxy",
+                        "upstream input failed: ${e.javaClass.simpleName}: ${e.message}"
+                    )
+                    null
+                }
+                if (stream == null) {
+                    // Не удалось открыть поток у текущего соединения — пробуем
+                    // переподключиться так же, как при обрыве посреди данных.
+                    if (retries >= MAX_CONSECUTIVE_RETRIES ||
+                        totalReconnects >= MAX_TOTAL_RECONNECTS
+                    ) {
+                        android.util.Log.w("YaMusProxy", "upstream unavailable at $pos, giving up")
+                        return
+                    }
+                    retries++
+                    totalReconnects++
+                    try {
+                        connection?.disconnect()
+                    } catch (_: Exception) {
+                    }
+                    connection = reconnect(src, pos, retries)
+                    if (connection == null) return
+                    upstreamStart = adjustUpstreamStart(connection, pos, upstreamStart)
+                    continue
+                }
+
+                val cipher = src.keyHex?.takeIf { it.isNotBlank() }?.let {
+                    createCipher(it, upstreamStart)
+                }
+                var useOffsetUpdate = cipher != null
+                val skip = (pos - upstreamStart).coerceAtLeast(0L)
+                var skipped = 0L
+                var cleanEof = false
+                var clientFailed = false
+
+                while (true) {
+                    val read = try {
+                        stream.read(buffer)
+                    } catch (e: Exception) {
+                        android.util.Log.w(
+                            "YaMusProxy",
+                            "upstream read failed at $pos: ${e.javaClass.simpleName}: ${e.message}"
+                        )
+                        // Обрыв чтения — не конец файла: ниже попробуем переподключиться.
+                        cleanEof = false
+                        break
+                    }
+                    if (read < 0) {
+                        // Нормальный конец потока.
+                        cleanEof = true
+                        break
+                    }
+                    if (read == 0) continue
+                    // Данные пошли — серия неудач прервана, счётчик сбрасываем.
+                    retries = 0
+
+                    var data = buffer
+                    var offset = 0
+                    var count = read
+                    if (cipher != null) {
                         if (useOffsetUpdate) {
-                            count = decrypted
-                            data = plain
+                            val decrypted = try {
+                                cipher.update(buffer, 0, read, plain, 0)
+                            } catch (_: Exception) {
+                                useOffsetUpdate = false
+                                -1
+                            }
+                            if (useOffsetUpdate) {
+                                count = decrypted
+                                data = plain
+                            }
                         }
+                        if (!useOffsetUpdate) {
+                            val decrypted = try {
+                                cipher.update(buffer, 0, read)
+                            } catch (_: Exception) {
+                                null
+                            } ?: continue
+                            data = decrypted
+                            count = decrypted.size
+                        }
+                        if (count <= 0) continue
                     }
-                    if (!useOffsetUpdate) {
-                        val decrypted = cipher.update(buffer, 0, read) ?: continue
-                        data = decrypted
-                        count = decrypted.size
-                    }
-                    if (count <= 0) continue
-                }
-                if (skipped < skip) {
-                    val toSkip = minOf(skip - skipped, count.toLong()).toInt()
-                    offset += toSkip
-                    count -= toSkip
-                    skipped += toSkip
-                }
-                if (count > 0) {
-                    if (length > 0 && written + count > length) {
-                        count = (length - written).toInt()
+                    if (skipped < skip) {
+                        val toSkip = minOf(skip - skipped, count.toLong()).toInt()
+                        offset += toSkip
+                        count -= toSkip
+                        skipped += toSkip
                     }
                     if (count > 0) {
-                        output.write(data, offset, count)
-                        output.flush()
-                        written += count
+                        if (end >= 0 && pos + count > end + 1) {
+                            count = (end + 1 - pos).toInt()
+                        }
+                        if (count > 0) {
+                            try {
+                                output.write(data, offset, count)
+                                output.flush()
+                            } catch (e: Exception) {
+                                android.util.Log.d(
+                                    "YaMusProxy",
+                                    "client closed at $pos: ${e.javaClass.simpleName}"
+                                )
+                                clientFailed = true
+                                break
+                            }
+                            pos += count
+                        }
                     }
+                    if (end >= 0 && pos > end) break
                 }
-                if (length > 0 && written >= length) break
+
+                if (clientFailed) return
+                if (end >= 0 && pos > end) return
+                if (end < 0 && cleanEof) return
+
+                // Соединение с Яндексом могло протухнуть, пока MediaPlayer
+                // читал из своего кэша. Открываем новое с нужного смещения и
+                // досылаем остаток в тот же ответ клиенту.
+                if (retries >= MAX_CONSECUTIVE_RETRIES ||
+                    totalReconnects >= MAX_TOTAL_RECONNECTS
+                ) {
+                    android.util.Log.w("YaMusProxy", "upstream lost at $pos, giving up")
+                    return
+                }
+                retries++
+                totalReconnects++
+                android.util.Log.w("YaMusProxy", "reconnecting upstream at $pos")
+                try {
+                    connection?.disconnect()
+                } catch (_: Exception) {
+                }
+                connection = reconnect(src, pos, retries)
+                if (connection == null) return
+                upstreamStart = adjustUpstreamStart(connection, pos, upstreamStart)
             }
         } catch (e: Exception) {
             android.util.Log.w("YaMusProxy", "serve failed: ${e.javaClass.simpleName}: ${e.message}")
@@ -235,6 +455,64 @@ object StreamProxy {
             } catch (_: Exception) {
             }
         }
+    }
+
+    /**
+     * Закрывает старое соединение и открывает новое с выровненного по 16
+     * байтам смещения. Возвращает null, если сервер не отдал 200/206.
+     */
+    private fun reconnect(src: Source, pos: Long, attempt: Int): HttpURLConnection? {
+        if (attempt > 1) {
+            try {
+                Thread.sleep(150L * attempt)
+            } catch (_: InterruptedException) {
+            }
+        }
+        val aligned = pos - (pos % 16L)
+        val connection = try {
+            openUpstream(src, aligned)
+        } catch (e: Exception) {
+            android.util.Log.w(
+                "YaMusProxy",
+                "reconnect failed: ${e.javaClass.simpleName}: ${e.message}"
+            )
+            null
+        } ?: return null
+        val code = try {
+            connection.responseCode
+        } catch (_: Exception) {
+            -1
+        }
+        if (code == HttpURLConnection.HTTP_OK || code == HttpURLConnection.HTTP_PARTIAL) {
+            android.util.Log.d("YaMusProxy", "reconnected at $aligned ($code)")
+            return connection
+        }
+        android.util.Log.w("YaMusProxy", "reconnect got $code")
+        try {
+            connection.disconnect()
+        } catch (_: Exception) {
+        }
+        return null
+    }
+
+    private fun adjustUpstreamStart(
+        connection: HttpURLConnection,
+        pos: Long,
+        fallback: Long
+    ): Long {
+        val code = try {
+            connection.responseCode
+        } catch (_: Exception) {
+            return fallback
+        }
+        if (code != HttpURLConnection.HTTP_PARTIAL) return 0L
+        val contentRange = connection.getHeaderField("Content-Range")
+        val rangeStart = contentRange
+            ?.substringAfter("bytes ", "")
+            ?.substringBefore("-")
+            ?.trim()
+            ?.toLongOrNull()
+        return rangeStart ?: (pos - (pos % 16L))
     }
 
     internal fun createCipher(keyHex: String, base: Long): Cipher? {
@@ -268,6 +546,17 @@ object StreamProxy {
             i += 2
         }
         return out
+    }
+
+    private fun writeRangeNotSatisfiable(output: OutputStream, total: Long) {
+        try {
+            val headers = "HTTP/1.1 416 Range Not Satisfiable\r\n" +
+                "Content-Range: bytes */$total\r\n" +
+                "Content-Length: 0\r\nConnection: close\r\n\r\n"
+            output.write(headers.toByteArray(Charsets.ISO_8859_1))
+            output.flush()
+        } catch (_: Exception) {
+        }
     }
 
     private fun writeError(output: OutputStream) {

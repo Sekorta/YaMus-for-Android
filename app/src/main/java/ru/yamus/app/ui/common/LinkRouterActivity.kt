@@ -22,6 +22,16 @@ import ru.yamus.app.ui.main.MainActivity
  */
 class LinkRouterActivity : Activity() {
 
+    override fun startActivity(intent: Intent) {
+        super.startActivity(intent)
+        overridePendingTransition(0, 0)
+    }
+
+    override fun finish() {
+        super.finish()
+        overridePendingTransition(0, 0)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

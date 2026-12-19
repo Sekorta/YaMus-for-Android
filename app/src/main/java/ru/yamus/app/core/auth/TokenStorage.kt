@@ -8,6 +8,8 @@ object TokenStorage {
     private const val PREFS = "yamus_prefs"
     private const val KEY_TOKEN = "oauth_token"
     private const val KEY_THEME = "theme"
+    private const val KEY_HOLO_THEME = "holo_theme"
+    private const val KEY_HOLO_MIGRATED = "holo_theme_migrated"
     private const val KEY_STYLE = "style"
     private const val KEY_QUALITY = "quality"
     private const val KEY_DEVICE_ID = "device_id"
@@ -22,10 +24,14 @@ object TokenStorage {
     const val THEME_DARK = "dark"
     const val THEME_LIGHT = "light"
 
-    /** Современный стиль: скругления, карточки, воздух. */
+    /** Варианты темы внутри стиля Holo: чёрная и белая. */
+    const val HOLO_THEME_DARK = "holo_dark"
+    const val HOLO_THEME_LIGHT = "holo_light"
+
+    /** Material You (бывший «Современный»): тональные поверхности и пилюли. */
     const val STYLE_MODERN = "modern"
 
-    /** Стиль Android 4 (Holo): прямые углы, плоские панели, плотные списки. */
+    /** Стиль Android 4.x (Holo): прямые углы, плотные списки, свои темы. */
     const val STYLE_HOLO = "holo"
 
     /** Псевдотерминал: моноширинный шрифт, рамки, приглашение и курсор. */
@@ -45,6 +51,44 @@ object TokenStorage {
 
     fun init(context: Context) {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        migrateLegacyHoloStyle()
+    }
+
+    /**
+     * В старых версиях стиль Holo использовал общую палитру (чёрную, тёмную
+     * или светлую). Теперь у Holo свои темы — чёрная и белая: переносим
+     * старый выбор один раз (светлая палитра → белая Holo, иначе чёрная).
+     * Заодно понимаем промежуточные сборки, где Holo лежал в поле theme.
+     */
+    private fun migrateLegacyHoloStyle() {
+        if (prefs.getBoolean(KEY_HOLO_MIGRATED, false)) return
+        val legacyStyle = prefs.getString(KEY_STYLE, STYLE_MODERN)
+        val legacyTheme = prefs.getString(KEY_THEME, THEME_DARK)
+        val editor = prefs.edit()
+        if (legacyStyle == STYLE_HOLO) {
+            val holo = if (legacyTheme == THEME_LIGHT || legacyTheme == HOLO_THEME_LIGHT) {
+                HOLO_THEME_LIGHT
+            } else {
+                HOLO_THEME_DARK
+            }
+            editor.putString(KEY_HOLO_THEME, holo)
+            if (legacyTheme == HOLO_THEME_LIGHT) {
+                editor.putString(KEY_THEME, THEME_LIGHT)
+            } else if (legacyTheme == HOLO_THEME_DARK) {
+                editor.putString(KEY_THEME, THEME_DARK)
+            }
+        } else if (legacyTheme == HOLO_THEME_DARK || legacyTheme == HOLO_THEME_LIGHT) {
+            editor.putString(KEY_STYLE, STYLE_HOLO)
+            editor.putString(
+                KEY_HOLO_THEME,
+                if (legacyTheme == HOLO_THEME_LIGHT) HOLO_THEME_LIGHT else HOLO_THEME_DARK
+            )
+            editor.putString(
+                KEY_THEME,
+                if (legacyTheme == HOLO_THEME_LIGHT) THEME_LIGHT else THEME_DARK
+            )
+        }
+        editor.putBoolean(KEY_HOLO_MIGRATED, true).apply()
     }
 
     var token: String?
@@ -55,16 +99,35 @@ object TokenStorage {
             }.apply()
         }
 
+    /** Стандартная палитра для стилей Material You и «Терминал». */
     var theme: String
         get() {
             val value = prefs.getString(KEY_THEME, THEME_DARK) ?: THEME_DARK
             return when (value) {
-                THEME_BLACK, THEME_LIGHT, THEME_DARK -> value
+                THEME_BLACK, THEME_DARK, THEME_LIGHT -> value
+                HOLO_THEME_LIGHT -> THEME_LIGHT
                 else -> THEME_DARK
             }
         }
         set(value) {
             prefs.edit().putString(KEY_THEME, value).apply()
+        }
+
+    /** Тема стиля Holo: чёрная или белая. */
+    var holoTheme: String
+        get() {
+            val value = prefs.getString(KEY_HOLO_THEME, HOLO_THEME_DARK) ?: HOLO_THEME_DARK
+            return when (value) {
+                HOLO_THEME_LIGHT, THEME_LIGHT -> HOLO_THEME_LIGHT
+                else -> HOLO_THEME_DARK
+            }
+        }
+        set(value) {
+            val normalized = when (value) {
+                HOLO_THEME_LIGHT, THEME_LIGHT -> HOLO_THEME_LIGHT
+                else -> HOLO_THEME_DARK
+            }
+            prefs.edit().putString(KEY_HOLO_THEME, normalized).apply()
         }
 
     var style: String

@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.View
 import ru.yamus.app.R
+import ru.yamus.app.core.util.dp
 
 /** View.setBackground появился только в API 16, а приложение работает с API 14. */
 fun View.setBackgroundCompat(drawable: Drawable) {
@@ -18,12 +19,13 @@ fun View.setBackgroundCompat(drawable: Drawable) {
 }
 
 /**
- * Фон для круглых (в современном стиле) элементов: кнопка play, аватары.
+ * Фон для круглых (в Material You и бывшем «Современном») элементов:
+ * кнопка play, аватары.
  *
  * CardView на Android 4.x добавляет внутренние отступы под тень и из-за
  * большого cardCornerRadius заметно раздувает размеры, поэтому такие
- * элементы рисуем обычным GradientDrawable. В стиле Android 4 фигура
- * становится прямоугольной — по радиусу из темы.
+ * элементы рисуем обычным GradientDrawable. В стиле Android 4 и терминале
+ * фигура становится прямоугольной — по радиусу из темы.
  */
 fun View.setCircleBackground(context: Context, colorAttr: Int) {
     val drawable = GradientDrawable().apply {
@@ -34,6 +36,16 @@ fun View.setCircleBackground(context: Context, colorAttr: Int) {
         } else {
             shape = GradientDrawable.OVAL
         }
+        setColor(ThemeManager.color(context, colorAttr))
+    }
+    setBackgroundCompat(drawable)
+}
+
+/** Скруглённый квадрат Material You: кнопка play в форме FAB. */
+fun View.setRoundedBackground(context: Context, colorAttr: Int, radiusDp: Int) {
+    val drawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = context.dp(radiusDp).toFloat()
         setColor(ThemeManager.color(context, colorAttr))
     }
     setBackgroundCompat(drawable)

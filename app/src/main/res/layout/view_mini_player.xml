@@ -5,9 +5,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginLeft="?attr/yamusCardMargin"
-    android:layout_marginTop="4dp"
+    android:layout_marginTop="?attr/yamusMiniGap"
     android:layout_marginRight="?attr/yamusCardMargin"
-    android:layout_marginBottom="4dp"
+    android:layout_marginBottom="?attr/yamusMiniGap"
     app:cardBackgroundColor="?attr/yamusCardElevated"
     app:cardCornerRadius="?attr/yamusCorner"
     app:cardElevation="?attr/yamusElevation">

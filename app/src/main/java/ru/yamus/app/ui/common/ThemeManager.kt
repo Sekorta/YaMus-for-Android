@@ -11,33 +11,33 @@ object ThemeManager {
 
     /**
      * Цвета и размеры темы не меняются до пересоздания activity — кэшируем
-     * разбор атрибутов. Тема выбирается по паре «палитра + стиль», поэтому
-     * смена стиля тоже сбрасывает кэш.
+     * разбор атрибутов. Тема выбирается по паре «стиль + палитра», поэтому
+     * смена стиля или темы тоже сбрасывает кэш.
      */
     private val colors = HashMap<Int, Int>()
     private val dimensions = HashMap<Int, Int>()
     private var cachedTheme = 0
 
-    private fun holo(): Boolean = TokenStorage.style == TokenStorage.STYLE_HOLO
-
-    private fun terminal(): Boolean = TokenStorage.style == TokenStorage.STYLE_TERMINAL
-
     fun themeRes(context: Context): Int {
-        val style = TokenStorage.style
-        return when (TokenStorage.theme) {
-            TokenStorage.THEME_BLACK -> when (style) {
-                TokenStorage.STYLE_HOLO -> R.style.Theme_YaMus_Black_Holo
-                TokenStorage.STYLE_TERMINAL -> R.style.Theme_YaMus_Black_Terminal
-                else -> R.style.Theme_YaMus_Black
+        return when (TokenStorage.style) {
+            TokenStorage.STYLE_HOLO -> if (TokenStorage.holoTheme == TokenStorage.HOLO_THEME_LIGHT) {
+                R.style.Theme_YaMus_Holo_Light
+            } else {
+                R.style.Theme_YaMus_Holo_Dark
             }
-            TokenStorage.THEME_LIGHT -> when (style) {
-                TokenStorage.STYLE_HOLO -> R.style.Theme_YaMus_Light_Holo
-                TokenStorage.STYLE_TERMINAL -> R.style.Theme_YaMus_Light_Terminal
-                else -> R.style.Theme_YaMus_Light
+            TokenStorage.STYLE_TERMINAL -> when (TokenStorage.theme) {
+                TokenStorage.THEME_BLACK -> R.style.Theme_YaMus_Black_Terminal
+                TokenStorage.THEME_LIGHT -> R.style.Theme_YaMus_Light_Terminal
+                else -> R.style.Theme_YaMus_Dark_Terminal
             }
-            else -> when (style) {
-                TokenStorage.STYLE_HOLO -> R.style.Theme_YaMus_Dark_Holo
-                TokenStorage.STYLE_TERMINAL -> R.style.Theme_YaMus_Dark_Terminal
+            TokenStorage.STYLE_MODERN -> when (TokenStorage.theme) {
+                TokenStorage.THEME_BLACK -> R.style.Theme_YaMus_My_Black
+                TokenStorage.THEME_LIGHT -> R.style.Theme_YaMus_My_Light
+                else -> R.style.Theme_YaMus_My_Dark
+            }
+            else -> when (TokenStorage.theme) {
+                TokenStorage.THEME_BLACK -> R.style.Theme_YaMus_Black
+                TokenStorage.THEME_LIGHT -> R.style.Theme_YaMus_Light
                 else -> R.style.Theme_YaMus_Dark
             }
         }
@@ -55,11 +55,24 @@ object ThemeManager {
         activity.setTheme(theme)
     }
 
-    /** Плоский стиль: прямые углы, без теней (Android 4 и терминал). */
-    fun isFlat(context: Context): Boolean = holo() || terminal()
+    /** Стиль Holo из Android 4.x (с собственной чёрной или белой темой). */
+    fun isHolo(context: Context): Boolean = TokenStorage.style == TokenStorage.STYLE_HOLO
+
+    fun isHoloLight(context: Context): Boolean =
+        TokenStorage.style == TokenStorage.STYLE_HOLO &&
+            TokenStorage.holoTheme == TokenStorage.HOLO_THEME_LIGHT
+
+    /** Плоский стиль: прямые углы, без теней (Holo и терминал). */
+    fun isFlat(context: Context): Boolean = isHolo(context) || isTerminal(context)
 
     /** Псевдотерминал: моноширинный шрифт, приглашение, рамки. */
-    fun isTerminal(context: Context): Boolean = terminal()
+    fun isTerminal(context: Context): Boolean = TokenStorage.style == TokenStorage.STYLE_TERMINAL
+
+    /**
+     * Material You (бывший стиль «Современный»): тональные поверхности,
+     * крупные скругления, пилюли. На Android 12+ — динамические цвета обоев.
+     */
+    fun isMaterialYou(context: Context): Boolean = TokenStorage.style == TokenStorage.STYLE_MODERN
 
     fun color(context: Context, attr: Int): Int {
         synchronized(colors) { colors[attr]?.let { return it } }

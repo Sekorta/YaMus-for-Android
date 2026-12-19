@@ -31,6 +31,7 @@ import ru.yamus.app.ui.common.ThemeManager
 import ru.yamus.app.ui.common.TrackOptionsDialog
 import ru.yamus.app.ui.common.coverOptions
 import ru.yamus.app.ui.common.setCircleBackground
+import ru.yamus.app.ui.common.setRoundedBackground
 
 /**
  * Полноэкранный плеер, который выезжает снизу поверх текущего экрана.
@@ -109,7 +110,15 @@ class PlayerSheet(private val activity: Activity) :
         scrim.setOnClickListener { close() }
 
         val playButton = root.findViewById<View>(R.id.playButton)
-        playButton.setCircleBackground(activity, R.attr.yamusAccent)
+        if (ThemeManager.isMaterialYou(activity)) {
+            // Material You: play — большая FAB-кнопка со скруглёнными углами,
+            // «Ещё» — тональная круглая кнопка.
+            playButton.setRoundedBackground(activity, R.attr.yamusAccent, 18)
+            root.findViewById<View>(R.id.moreButton)
+                .setCircleBackground(activity, R.attr.yamusCard)
+        } else {
+            playButton.setCircleBackground(activity, R.attr.yamusAccent)
+        }
         playButton.setOnClickListener { PlaybackManager.toggle() }
         playIcon.setOnClickListener { PlaybackManager.toggle() }
         root.findViewById<View>(R.id.prevButton).setOnClickListener { PlaybackManager.previous() }
@@ -302,7 +311,12 @@ class PlayerSheet(private val activity: Activity) :
         val embeddedCover = OfflineLibrary.coverModel(activity, track)
         Glide.with(activity)
             .load(embeddedCover ?: track.coverUrl(400))
-            .apply(coverOptions(activity, 14))
+            .apply(
+                coverOptions(
+                    activity,
+                    if (ThemeManager.isMaterialYou(activity)) 24 else 14
+                )
+            )
             .into(cover)
     }
 

@@ -34,6 +34,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/searchRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -43,30 +44,40 @@
         android:paddingRight="8dp"
         android:paddingBottom="8dp">
 
-        <EditText
-            android:id="@+id/searchInput"
-            android:layout_width="0dp"
-            android:layout_height="46dp"
-            android:layout_weight="1"
-            android:hint="@string/search_hint"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:maxLines="1"
-            android:paddingLeft="14dp"
-            android:paddingRight="14dp"
-            android:singleLine="true"
-            android:textColor="?attr/yamusText"
-            android:textColorHint="?attr/yamusTextSub"
-            android:textSize="14sp" />
+        <!-- В Holo фон-подчёркивание общий для поля и кнопки, чтобы
+             строка поиска выглядела как единое поле Android 4.x. -->
+        <LinearLayout
+            android:id="@+id/searchField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <ru.yamus.app.ui.common.IconView
-            android:id="@+id/searchButton"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:background="?attr/selectableItemBackground"
-            android:padding="11dp"
-            app:srcCompat="@drawable/ic_search"
-            app:yamusTint="?attr/yamusAccent" />
+            <EditText
+                android:id="@+id/searchInput"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:hint="@string/search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:singleLine="true"
+                android:textColor="?attr/yamusText"
+                android:textColorHint="?attr/yamusTextHint"
+                android:textSize="14sp" />
+
+            <ru.yamus.app.ui.common.IconView
+                android:id="@+id/searchButton"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="?attr/selectableItemBackground"
+                android:padding="11dp"
+                app:srcCompat="@drawable/ic_search"
+                app:yamusTint="?attr/yamusAccent" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -143,6 +154,7 @@
     </LinearLayout>
 
     <View
+        android:id="@+id/searchDivider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="?attr/yamusDivider" />

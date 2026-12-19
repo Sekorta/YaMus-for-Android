@@ -1,5 +1,7 @@
 package ru.yamus.app.ui.common
 
+import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -9,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import ru.yamus.app.core.player.PlaybackManager
 import ru.yamus.app.ui.player.PlayerSheet
@@ -57,6 +60,27 @@ open class BaseActivity : AppCompatActivity() {
         })
     }
 
+    /** Переходы между экранами без анимации: страницы меняются мгновенно. */
+    override fun startActivity(intent: Intent) {
+        super.startActivity(intent)
+        overridePendingTransition(0, 0)
+    }
+
+    @Suppress("NewApi")
+    override fun startActivity(intent: Intent, options: Bundle?) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+            super.startActivity(intent, options)
+        } else {
+            super.startActivity(intent)
+        }
+        overridePendingTransition(0, 0)
+    }
+
+    override fun finish() {
+        super.finish()
+        overridePendingTransition(0, 0)
+    }
+
     /**
      * Android 15+ принудительно включает edge-to-edge. Компенсируем системные
      * отступы, чтобы тулбары и нижняя панель не заезжали под статус-бар.
@@ -73,6 +97,15 @@ open class BaseActivity : AppCompatActivity() {
                 )
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
                 insets
+            }
+            // В Holo под системными панелями должен быть чёрный фон, как
+            // в Android 4.x (в светлой Holo окно под статус-баром светлое).
+            if (ThemeManager.isHolo(this)) {
+                content.setBackgroundColor(Color.BLACK)
+                WindowInsetsControllerCompat(window, content).apply {
+                    isAppearanceLightStatusBars = false
+                    isAppearanceLightNavigationBars = false
+                }
             }
             ViewCompat.requestApplyInsets(content)
         } catch (_: Exception) {
